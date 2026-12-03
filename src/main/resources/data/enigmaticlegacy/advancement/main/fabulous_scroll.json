@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:fabulous_scroll"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:fabulousScroll"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:fabulousScroll.desc"
+    },
+    "hidden": false
+  },
+  "parent": "enigmaticlegacy:main/heaven_scroll",
+  "criteria": {
+    "spellstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "enigmaticlegacy:fabulous_scroll"
+          }
+        ]
+      }
+    }
+  }
+}

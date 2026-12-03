@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:cursed_ring"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:cursedRing"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:cursedRing.desc"
+    },
+    "hidden": true
+  },
+  "parent": "enigmaticlegacy:main/root",
+  "criteria": {
+    "fruit": {
+      "trigger": "enigmaticlegacy:equip_cursed_ring"
+    }
+  }
+}

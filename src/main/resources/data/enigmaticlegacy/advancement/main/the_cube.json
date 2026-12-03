@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:the_cube"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:theCube"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:theCube.desc"
+    },
+    "hidden": true,
+    "frame": "goal"
+  },
+  "parent": "enigmaticlegacy:main/all_spellstones",
+  "criteria": {
+    "spellstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "enigmaticlegacy:the_cube"
+          }
+        ]
+      }
+    }
+  }
+}

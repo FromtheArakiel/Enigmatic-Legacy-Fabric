@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NPN",
+    "PAP",
+    "NPN"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:baked_potato"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "A": {
+      "item": "enigmaticlegacy:astral_dust"
+    }
+  },
+  "result": {
+    "count": 4,
+    "id": "enigmaticlegacy:astral_potato"
+  }
+}

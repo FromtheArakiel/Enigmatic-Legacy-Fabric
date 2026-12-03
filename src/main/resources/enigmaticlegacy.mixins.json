@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.arakiel.enigmaticlegacy.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AccessorItemCombinerMenu",
+    "MixinAnvilMenu",
+    "MixinBrewingStandBlockEntity",
+    "MixinBrushableBlockEntity",
+    "MixinEnchantment",
+    "MixinLivingEntity",
+    "MixinLivingEntitySwimSpeed",
+    "MixinMobEffect",
+    "MixinPlayer",
+    "MixinRandomizableContainer",
+    "MixinRandomizableContainerBlockEntity",
+    "MixinServerPlayer"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

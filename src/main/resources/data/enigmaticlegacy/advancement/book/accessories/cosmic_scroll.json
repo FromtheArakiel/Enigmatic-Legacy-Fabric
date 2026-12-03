@@ -1,0 +1,21 @@
+{
+  "parent": "enigmaticlegacy:book/root",
+  "rewards": {},
+  "criteria": {
+    "has_cosmic_scroll": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "enigmaticlegacy:cosmic_scroll"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_cosmic_scroll"
+    ]
+  ]
+}

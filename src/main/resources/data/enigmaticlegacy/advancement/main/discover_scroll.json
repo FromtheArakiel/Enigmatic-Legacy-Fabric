@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:thicc_scroll"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:discoverScroll"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:discoverScroll.desc"
+    },
+    "hidden": true
+  },
+  "parent": "enigmaticlegacy:main/root",
+  "criteria": {
+    "spellstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "tag": "curios:scroll"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:unholy_grail"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:unholyGrail"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:unholyGrail.desc"
+    },
+    "hidden": true
+  },
+  "parent": "enigmaticlegacy:main/megasponge",
+  "criteria": {
+    "spellstone": {
+      "trigger": "enigmaticlegacy:unholy_grail_drink"
+    }
+  }
+}

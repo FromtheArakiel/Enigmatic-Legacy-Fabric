@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:lore_inscriber"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:loreInscriber"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:loreInscriber.desc"
+    },
+    "hidden": true,
+    "frame": "task"
+  },
+  "parent": "enigmaticlegacy:main/astral_dust",
+  "criteria": {
+    "etherium": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "enigmaticlegacy:lore_inscriber"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "icon": "assets/${mod_id}/icon.png",
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "FromtheArakiel"
+  ],
+  "contributors": [
+    "Aizistral (original)"
+  ],
+  "license": "${mod_license}",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.arakiel.enigmaticlegacy.EnigmaticLegacy"
+    ],
+    "client": [
+      "dev.arakiel.enigmaticlegacy.client.EnigmaticLegacyClient"
+    ],
+    "gemini:static-components": [
+      "dev.arakiel.enigmaticlegacy.component.EnigmaticComponents"
+    ],
+    "gemini:components": [
+      "dev.arakiel.enigmaticlegacy.component.EnigmaticComponents"
+    ]
+  },
+  "mixins": [
+    "enigmaticlegacy.mixins.json",
+    {
+      "config": "enigmaticlegacy.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "accessWidener": "enigmaticlegacy.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "gemini": ">=2.0.0",
+    "curiosfabric": ">=9.7.1"
+  },
+  "suggests": {
+    "patchouli": "*",
+    "jei": "*"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:the_infinitum"
+    },
+    "title": {
+      "translate": "advancement.enigmaticlegacy:theInfinitum"
+    },
+    "description": {
+      "translate": "advancement.enigmaticlegacy:theInfinitum.desc"
+    },
+    "hidden": false
+  },
+  "parent": "enigmaticlegacy:main/abyssal_heart",
+  "criteria": {
+    "infinitum": {
+      "trigger": "enigmaticlegacy:cursed_inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "enigmaticlegacy:the_infinitum"
+          }
+        ]
+      }
+    }
+  }
+}

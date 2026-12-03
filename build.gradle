@@ -1,0 +1,115 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'maven-publish'
+}
+
+version = "${project.mod_version}+${project.minecraft_version}"
+group = project.maven_group
+
+base {
+	archivesName = "${project.mod_id}-${project.minecraft_version}-fabric"
+}
+
+// Dependencies that are not on a public Maven are shipped as local jars in libs/.
+def localMod = { String name -> files("libs/${name}") }
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modImplementation localMod(project.gemini_jar)
+	compileOnly fileTree(dir: "libs/gemini-dev", include: "*.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-capability-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-client-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-component-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-config-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-creative-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-energy-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-event-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-gameplay-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-integration-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-locate-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-network-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-registration-2.0.0.jar")
+	modLocalRuntime localMod("gemini-modules/gemini-tab-2.0.0.jar")
+	runtimeOnly localMod("gemini-modules/core-3.8.0.jar")
+	runtimeOnly localMod("gemini-modules/toml-3.8.0.jar")
+	modImplementation localMod(project.curios_jar)
+	// Compiled against, but optional at runtime.
+	modCompileOnly localMod(project.patchouli_jar)
+	modCompileOnly localMod(project.jei_jar)
+}
+
+loom {
+	mods {
+		"${project.mod_id}" {
+			sourceSet sourceSets.main
+		}
+	}
+
+	accessWidenerPath = file("src/main/resources/enigmaticlegacy.accesswidener")
+}
+
+processResources {
+	def props = [
+			version          : project.mod_version,
+			minecraft_version: project.minecraft_version,
+			mod_id           : project.mod_id,
+			mod_name         : project.mod_name,
+			mod_description  : project.mod_description,
+			mod_authors      : project.mod_authors,
+			mod_license      : project.mod_license
+	]
+	inputs.properties props
+
+	filesMatching('fabric.mod.json') {
+		expand props
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+	it.options.encoding = 'UTF-8'
+}
+
+// The port is kept warning free. The classfile checks are off: they only report missing
+// annotation classes of the bundled libraries. The this-escape check is off: constructors
+// intentionally register the object with the event bus, which is the original mod's design.
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs += ['-Xlint:all', '-Xlint:-serial', '-Xlint:-classfile', '-Xlint:-this-escape']
+}
+
+// Report every error of a compilation instead of the first hundred.
+tasks.withType(JavaCompile).configureEach {
+	options.compilerArgs += ['-Xmaxerrs', '5000']
+}
+
+java {
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+publishing {
+	publications {
+		create('mavenJava', MavenPublication) {
+			from components.java
+		}
+	}
+	repositories {
+	}
+}
+
+// Development helper: dumps the compilation classpaths so a plain javac run can be
+// used for quick iterations while porting.
+tasks.register('printCompileClasspath') {
+	doLast {
+		file("${projectDir}/build/classpath-main.txt").text = sourceSets.main.compileClasspath.asPath
+	}
+}

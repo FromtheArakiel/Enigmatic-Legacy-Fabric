@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "enigmaticlegacy:enigmatic_amulet"
+    },
+    "title": {
+      "translate": "advancementTab.enigmaticlegacy"
+    },
+    "description": {
+      "translate": "advancementTab.enigmaticlegacy.desc"
+    },
+    "background": "minecraft:textures/block/end_stone_bricks.png"
+  },
+  "criteria": {
+    "flower": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "enigmaticlegacy:enigmatic_amulet"
+          }
+        ]
+      }
+    }
+  }
+}
