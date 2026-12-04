@@ -322,11 +322,10 @@ public class EnigmaticEventHandler {
 					}
 				})));
 
-		root.then(Commands.literal("getringtime").requires(source -> source.hasPermission(4))
-				.then(Commands.argument("player", EntityArgument.player())
-						.executes(EnigmaticEventHandler::handleGetRingTime)));
-
 		root.then(Commands.literal("cursetime").requires(source -> source.hasPermission(4))
+				.then(Commands.literal("get")
+						.then(Commands.argument("player", EntityArgument.player())
+								.executes(EnigmaticEventHandler::handleGetRingTime)))
 				.then(curseTimeOperation("add", CurseTimeOperation.ADD))
 				.then(curseTimeOperation("sub", CurseTimeOperation.SUBTRACT))
 				.then(curseTimeOperation("set", CurseTimeOperation.SET)));

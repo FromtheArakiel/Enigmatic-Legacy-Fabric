@@ -69,7 +69,9 @@ public class CursedInventoryChangedTrigger
 			implements SimpleCriterionTrigger.SimpleInstance {
 		public static final Codec<TriggerInstance> CODEC = RecordCodecBuilder.create(builder -> builder.group(
 				EntityPredicate.ADVANCEMENT_CODEC.optionalFieldOf("player").forGetter(TriggerInstance::player),
-				InventoryChangeTrigger.TriggerInstance.Slots.CODEC.fieldOf("slots").forGetter(TriggerInstance::slots),
+				InventoryChangeTrigger.TriggerInstance.Slots.CODEC
+						.optionalFieldOf("slots", InventoryChangeTrigger.TriggerInstance.Slots.ANY)
+						.forGetter(TriggerInstance::slots),
 				ItemPredicate.CODEC.listOf().optionalFieldOf("items").forGetter(TriggerInstance::items))
 				.apply(builder, TriggerInstance::new));
 

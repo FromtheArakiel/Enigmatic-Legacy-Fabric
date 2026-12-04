@@ -106,10 +106,14 @@ public abstract class PlayerInventoryButton extends Button {
 		var pose = graphics.pose().last().pose();
 		VertexConsumer buffer = graphics.bufferSource().getBuffer(RenderType.text(texture));
 
-		buffer.addVertex(pose, x, y + height, 0.0F).setUv(u0, v1).setColor(0xFFFFFFFF);
-		buffer.addVertex(pose, x + width, y + height, 0.0F).setUv(u1, v1).setColor(0xFFFFFFFF);
-		buffer.addVertex(pose, x + width, y, 0.0F).setUv(u1, v0).setColor(0xFFFFFFFF);
-		buffer.addVertex(pose, x, y, 0.0F).setUv(u0, v0).setColor(0xFFFFFFFF);
+		buffer.addVertex(pose, x, y + height, 0.0F).setUv(u0, v1)
+				.setUv2(0xF0, 0xF0).setColor(0xFFFFFFFF);
+		buffer.addVertex(pose, x + width, y + height, 0.0F).setUv(u1, v1)
+				.setUv2(0xF0, 0xF0).setColor(0xFFFFFFFF);
+		buffer.addVertex(pose, x + width, y, 0.0F).setUv(u1, v0)
+				.setUv2(0xF0, 0xF0).setColor(0xFFFFFFFF);
+		buffer.addVertex(pose, x, y, 0.0F).setUv(u0, v0)
+				.setUv2(0xF0, 0xF0).setColor(0xFFFFFFFF);
 		graphics.flush();
 	}
 }
