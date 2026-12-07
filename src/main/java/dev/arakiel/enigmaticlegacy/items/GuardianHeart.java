@@ -1,11 +1,12 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.List;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ICursed;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
@@ -13,7 +14,6 @@ import dev.arakiel.enigmaticlegacy.items.generic.ItemBase;
 import dev.arakiel.enigmaticlegacy.objects.Vector3;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketGenericParticleEffect;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketGenericParticleEffect.Effect;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.Lists;
 
 import net.minecraft.ChatFormatting;
@@ -52,23 +52,11 @@ public class GuardianHeart extends ItemBase implements ICursed , TooltipItem {
 	public static int enrageRange;
 	public static int abilityCooldown;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("GuardianHeart");
+	public static void onConfig(Common config) {
 
-		abilityRange = builder
-				.comment("Range of active/passive abilities of Heart of the Guardian.")
-				.getInt("AbilityRange", 24);
-
-		enrageRange = builder
-				.comment("Range in which monster enraged by active ability of Heart of the Guardian will seek new target. Monsters within this range will target enraged monster back.")
-				.getInt("EnrageRange", 12);
-
-		abilityCooldown = builder
-				.comment("Cooldown of enraging ability of Heart of the Guardian. Measured in ticks.")
-				.getInt("ActiveAbilityCooldown", 200);
-
-		builder.popPrefix();
+		abilityRange = config.GuardianHeartAbilityRange;
+		enrageRange = config.GuardianHeartEnrageRange;
+		abilityCooldown = config.GuardianHeartActiveAbilityCooldown;
 	}
 
 	public GuardianHeart() {

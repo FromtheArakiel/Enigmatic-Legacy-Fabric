@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -9,10 +11,8 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -30,29 +30,12 @@ public class MonsterCharm extends ItemBaseCurio implements TooltipItem {
 	public static boolean bonusLootingEnabled;
 	public static boolean doubleXPEnabled;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("MonsterCharm");
+	public static void onConfig(Common config) {
 
-		undeadDamageBonus = builder
-				.comment("Damage bonus against undead enemies for Emblem of Monster Slayer. Defined as percentage.")
-				.max(1000)
-				.getPerhaps("UndeadDamage", 25);
-
-		hostileDamageBonus = builder
-				.comment("Damage bonus against agressive creatures for Emblem of Monster Slayer. Defined as percentage.")
-				.max(1000)
-				.getPerhaps("HostileDamage", 10);
-
-		bonusLootingEnabled = builder
-				.comment("Whether or not Emblem of Monster Slayer should provide +1 Looting Level.")
-				.getBoolean("BonusLooting", true);
-
-		doubleXPEnabled = builder
-				.comment("Whether or not Emblem of Monster Slayer should provide double experience drop from monsters.")
-				.getBoolean("DoubleXP", true);
-
-		builder.popPrefix();
+		undeadDamageBonus = new Perhaps(config.MonsterCharmUndeadDamage);
+		hostileDamageBonus = new Perhaps(config.MonsterCharmHostileDamage);
+		bonusLootingEnabled = config.MonsterCharmBonusLooting;
+		doubleXPEnabled = config.MonsterCharmDoubleXP;
 	}
 
 	public float bonusXPModifier = 2.0F;

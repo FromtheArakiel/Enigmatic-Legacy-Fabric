@@ -3,8 +3,7 @@ package dev.arakiel.enigmaticlegacy.effects;
 import java.util.List;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
 import com.google.common.collect.ImmutableList;
 
 import net.minecraft.resources.ResourceKey;
@@ -22,19 +21,8 @@ public class MoltenHeartEffect extends MobEffect {
 
 	public static double lavafogDensity;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("MoltenHeart");
-
-		if (builder.isClient()) {
-			lavafogDensity = builder
-					.comment("Controls how obscured your vision is in lava when Molten Heart effect is active. Higher value equals more visibility.")
-					.max(1024)
-					.clientOnly()
-					.getDouble("LavaDensity", 6);
-		}
-
-		builder.popPrefix();
+        public static void onClientConfig(Client config) {
+                lavafogDensity = config.MoltenHeartLavaDensity;
 	}
 
 	public MoltenHeartEffect() {

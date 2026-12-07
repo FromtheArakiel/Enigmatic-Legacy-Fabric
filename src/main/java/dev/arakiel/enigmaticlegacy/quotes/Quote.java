@@ -116,14 +116,6 @@ public class Quote {
 		this.play(player, 1);
 	}
 
-	/** Asks the client side of the mod to actually start playing this quote. */
-	public void playOnClient(int delayTicks) {
-		if (delayTicks < 1)
-			throw new IllegalArgumentException("Delay cannot be less than 1 tick!");
-
-		EnigmaticLegacy.PROXY.playQuote(this, delayTicks);
-	}
-
 	public SoundEvent getSound() {
 		return this.sound;
 	}

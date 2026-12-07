@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.gemini.event.GeminiEvents;
@@ -14,14 +16,12 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.IHidden;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.helpers.ItemNBTHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketCosmicRevive;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
@@ -43,8 +43,8 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.level.Level;
-import dev.arakiel.enigmaticlegacy.api.events.LivingDeathEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingHurtEvent;
+import dev.arakiel.gemini.event.entity.living.LivingDeathEvent;
+import dev.arakiel.gemini.event.entity.living.LivingHurtEvent;
 import dev.arakiel.enigmaticlegacy.api.events.PlayerEvent;
 import dev.arakiel.gemini.event.SubscribeEvent;
 import dev.arakiel.enigmaticlegacy.api.network.EnigmaticNetwork;
@@ -58,28 +58,12 @@ public class CosmicScroll extends ItemBaseCurio implements IHidden , TooltipItem
 	public static Perhaps etheriumShieldThreshold;
 	public static int deathProtectionCooldown;
 
-	@SubscribeConfig
-	public static void handleConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("CosmicScroll");
+	public static void handleConfig(Common config) {
 
-		etheriumShieldThreshold = builder
-				.comment("Alternative Etherium Shield health requirement for those who bear The Architect's Favor. Defined as percentage.")
-				.max(100)
-				.getPerhaps("EtheriumShieldThreshold", 80);
-
-		unchosenDamageBonus = builder
-				.comment("Attack damage bonus of The Architect's Favor against non-chosen players.")
-				.getPerhaps("UnchosenDamageBonus", 100);
-
-		unchosenKnockbackBonus = builder
-				.comment("Knockback bonus of The Architect's Favor against non-chosen players.")
-				.getPerhaps("UnchosenKnockbackBonus", 100);
-
-		deathProtectionCooldown = builder
-				.comment("Cooldown of death protection ability of The Architect's Favor. Measured in seconds.")
-				.getInt("DeathProtectionCooldown", 600);
-
-		builder.popPrefix();
+		etheriumShieldThreshold = new Perhaps(config.CosmicScrollEtheriumShieldThreshold);
+		unchosenDamageBonus = new Perhaps(config.CosmicScrollUnchosenDamageBonus);
+		unchosenKnockbackBonus = new Perhaps(config.CosmicScrollUnchosenKnockbackBonus);
+		deathProtectionCooldown = config.CosmicScrollDeathProtectionCooldown;
 	}
 
 	public CosmicScroll() {
@@ -201,8 +185,8 @@ public class CosmicScroll extends ItemBaseCurio implements IHidden , TooltipItem
 
 	@SubscribeEvent
 	public void onLivingDeath(LivingDeathEvent event) {
-		if (event.getEntity() instanceof Player && !event.getEntity().level().isClientSide) {
-			Player player = (Player) event.getEntity();
+                if (event.getLivingEntity() instanceof Player && !event.getLivingEntity().level().isClientSide) {
+                        Player player = (Player) event.getLivingEntity();
 
 			ItemStack scroll = SuperpositionHandler.getCurioStack(player, this);
 
@@ -232,11 +216,11 @@ public class CosmicScroll extends ItemBaseCurio implements IHidden , TooltipItem
 			Player player = (Player) event.getSource().getDirectEntity();
 			float bonusDamage = 0F;
 
-			if (event.getEntity() instanceof Player victimPlayer
+                        if (event.getLivingEntity() instanceof Player victimPlayer
 					&& SuperpositionHandler.hasArchitectsFavor(player)
 					&& !SuperpositionHandler.hasCurio(victimPlayer, this)) {
 				bonusDamage += event.getAmount() * unchosenDamageBonus.asModifier(false);
-				event.getEntity().igniteForSeconds(4);
+                                event.getLivingEntity().igniteForSeconds(4);
 			}
 
 			event.setAmount(event.getAmount() + bonusDamage);

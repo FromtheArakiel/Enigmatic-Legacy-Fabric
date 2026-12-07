@@ -1,8 +1,8 @@
 package dev.arakiel.enigmaticlegacy.effects;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import net.minecraft.resources.ResourceLocation;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -18,36 +18,12 @@ public class GrowingBloodlustEffect extends MobEffect {
     public static int healthLossTicks;
     public static int ticksPerLevel;
 
-    @SubscribeConfig(receiveClient = true)
-    public static void onConfig(EnigmaticConfig.Builder builder) {
-        builder.pushPrefix("GrowingBloodlust");
-
-        if (!builder.isClient()) {
-            damageBoost = builder
-                    .comment("Damage boost granted by the Growing Bloodlust, per level of effect.")
-                    .max(100)
-                    .getDouble("DamageBoost", 0.05);
-
-            lifestealBoost = builder
-                    .comment("Lifesteal granted by the Growing Bloodlust, per level of effect.")
-                    .max(100)
-                    .getDouble("LifestealBoost", 0.025);
-
-            healthLossTicks = builder
-                    .comment("How often the player loses 1 HP at level one of Growing Bloodlust, in ticks.")
-                    .getInt("HealthLossTicks", 160);
-
-            healthLossLimit = builder
-                    .comment("How much health Growing Bloodlust leaves the player with, as a fraction of max health.")
-                    .getDouble("HealthLossLimit", 0.3);
-
-            ticksPerLevel = builder
-                    .comment("How lock the The Voracious Pan needs to be held, in ticks, to increase the strength "
-                            + "of the Growing Bloodlust effect by one level.")
-                    .getInt("TicksPerLevel", 300);
-        }
-
-        builder.popPrefix();
+    public static void onConfig(Common config) {
+        damageBoost = config.GrowingBloodlustDamageBoost;
+        lifestealBoost = config.GrowingBloodlustLifestealBoost;
+        healthLossTicks = config.GrowingBloodlustHealthLossTicks;
+        healthLossLimit = config.GrowingBloodlustHealthLossLimit;
+        ticksPerLevel = config.GrowingBloodlustTicksPerLevel;
     }
 
     public GrowingBloodlustEffect() {

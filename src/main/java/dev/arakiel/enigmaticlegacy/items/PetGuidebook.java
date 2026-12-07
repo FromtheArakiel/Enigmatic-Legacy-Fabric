@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.client.ClientBridge;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
@@ -9,11 +11,9 @@ import java.util.Arrays;
 import java.util.List;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBase;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -37,13 +37,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public class PetGuidebook extends ItemBase implements TooltipItem {
 	public static final List<ResourceLocation> animalExclusionList = new ArrayList<>();
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		animalExclusionList.clear();
-		String[] blacklist = builder.getStringList("AnimalGuideAnimalExclusionList", builder.getCurrentCategory(), new String[0],
-				"List of entities that should count towards the curse-altering effect of Guide to Animal Companionship, and thus remain"
-						+ " neutral to players bearing Ring of the Seven Curses if they posses such guide. Examples: minecraft:iron_golem, minecraft:zombified_piglin");
+	public static void onConfig(Common config) {
 
+		animalExclusionList.clear();
+		String[] blacklist = config.AnimalGuideAnimalExclusionList.toArray(String[]::new);
 		Arrays.stream(blacklist).forEach(entry -> animalExclusionList.add(ResourceLocation.parse(entry)));
 	}
 

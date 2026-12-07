@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.helpers;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.helpers.EnigmaticEnchantmentHelper;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,15 +33,9 @@ public class EnigmaticEnchantmentHelper {
 
 	public static boolean allowNoArrow;
 
-	@dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig
-	public static void onConfig(dev.arakiel.enigmaticlegacy.config.EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("CeaselessEnchantment");
+	public static void onConfig(Common config) {
 
-		allowNoArrow = builder
-				.comment("Whether or not crossbows with Ceaseless should be able to shoot basic arrows even if there are none in player's inventory.")
-				.getBoolean("AllowNoArrow", true);
-
-		builder.popPrefix();
+		allowNoArrow = config.CeaselessEnchantmentAllowNoArrow;
 	}
 
 	private EnigmaticEnchantmentHelper() {

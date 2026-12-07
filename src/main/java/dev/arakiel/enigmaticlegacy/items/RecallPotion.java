@@ -44,7 +44,9 @@ public class RecallPotion extends ItemBasePotion implements TooltipItem {
 
 	@Override
 	public boolean canDrink(Level world, Player player, ItemStack potion) {
-		return EnigmaticLegacy.PROXY.isInVanillaDimension(player);
+		return player.level().dimension().equals(Level.OVERWORLD)
+				|| player.level().dimension().equals(Level.NETHER)
+				|| player.level().dimension().equals(Level.END);
 	}
 
 }

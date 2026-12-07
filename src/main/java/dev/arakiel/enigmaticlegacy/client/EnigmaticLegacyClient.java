@@ -6,9 +6,8 @@ import dev.arakiel.gemini.event.GeminiEvents;
 import dev.arakiel.gemini.event.client.ClientTickEvent;
 import dev.arakiel.gemini.event.client.RenderGuiEvent;
 import dev.arakiel.gemini.event.client.ScreenEvent;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent;
 import dev.arakiel.enigmaticlegacy.handlers.EnigmaticKeybindHandler;
-import dev.arakiel.enigmaticlegacy.proxy.ClientProxy;
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.Minecraft;
@@ -22,9 +21,8 @@ public class EnigmaticLegacyClient implements ClientModInitializer {
 		ClientHeldItemModels.register();
 		PlayerInventoryButtons.register();
 		EnigmaticNetworkClient.init();
-		EnigmaticLegacy.PROXY = new ClientProxy();
-		ClientProxy proxy = (ClientProxy) EnigmaticLegacy.PROXY;
-		proxy.loadComplete();
+		ClientRuntime clientRuntime = ClientRuntime.INSTANCE;
+		clientRuntime.loadComplete();
 
 		ClientBridge.playerSupplier = () -> Minecraft.getInstance().player;
 		ClientBridge.levelSupplier = () -> Minecraft.getInstance().level;
@@ -35,14 +33,11 @@ public class EnigmaticLegacyClient implements ClientModInitializer {
 		};
 		ClientBridge.jumpDown = () -> Minecraft.getInstance().options.keyJump.isDown();
 
-		proxy.registerKeyBinds();
+		clientRuntime.registerKeyBinds();
 
 		GeminiEvents.listen(ClientTickEvent.class, event -> {
-			TickEvent.Phase phase = event.getPhase() == ClientTickEvent.Phase.PRE
-					? TickEvent.Phase.START : TickEvent.Phase.END;
-			GeminiEvents.post(new TickEvent.ClientTickEvent(phase));
-			if (phase == TickEvent.Phase.END) {
-				EnigmaticLegacy.PROXY.handleClientTick();
+			if (event.getPhase() == ClientTickEvent.Phase.POST) {
+				ClientRuntime.INSTANCE.handleClientTick();
 			}
 		});
 		GeminiEvents.listen(RenderGuiEvent.class, event -> {
@@ -56,9 +51,9 @@ public class EnigmaticLegacyClient implements ClientModInitializer {
 			}
 		});
 
-		proxy.initClientSetup();
-		proxy.initEntityRendering();
-		proxy.registerTooltipProviders();
+		clientRuntime.initClientSetup();
+		clientRuntime.initEntityRendering();
+		clientRuntime.registerTooltipProviders();
 	}
 
 }

@@ -3,6 +3,7 @@ package dev.arakiel.enigmaticlegacy.packets.clients;
 import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.quotes.Quote;
+import dev.arakiel.enigmaticlegacy.client.QuoteHandler;
 
 import net.minecraft.network.FriendlyByteBuf;
 import dev.arakiel.enigmaticlegacy.api.network.NetworkEvent;
@@ -27,7 +28,7 @@ public class PacketPlayQuote {
 
 	public static void handle(PacketPlayQuote msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
-			msg.quote.playOnClient(msg.delay);
+			QuoteHandler.INSTANCE.playQuote(msg.quote, msg.delay);
 		});
 		ctx.get().setPacketHandled(true);
 	}

@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import net.minecraft.world.item.Item;
 import net.minecraft.core.Holder;
 import dev.arakiel.enigmaticlegacy.api.network.EnigmaticServer;
@@ -12,13 +14,11 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.helpers.ItemNBTHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Multimap;
@@ -50,38 +50,14 @@ public class EnigmaticAmulet extends ItemBaseCurio implements TooltipItem {
 	public static final String amuletColorTag = "AssignedColor";
 	public static final String amuletInscriptionTag = "Inscription";
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EnigmaticAmulet");
+	public static void onConfig(Common config) {
 
-		damageBonus = builder
-				.comment("The damage bonus stat provided by red Enigmatic Amulet.")
-				.minMax(32768)
-				.getDouble("DamageBonus", 1.5);
-
-		vesselEnabled = builder
-				.comment("Whether or not Enigmatic Amulet should be summoning Extradimensional Vessel on owner's death.")
-				.getBoolean("VesselEnabled", true);
-
-		ownerOnlyVessel = builder
-				.comment("If true, only original owner of Extradimensional Vessel will be able to pick it up.")
-				.getBoolean("OwnerOnlyVessel", false);
-
-		seededColorGen = builder
-				.comment("If true, color of Enigmatic Amulet will be assigned using player's name as seed for generating it, instead of randomly - so that every player will always receive one specific color.")
-				.getBoolean("SeededColorGen", false);
-
-		multiequip = builder
-				.comment("Whether or not it should be possible to equip multiple Enigmatic Amulets, "
-						+ "granted player somehow gets more than one charm slot.")
-				.getBoolean("Multiequip", false);
-
-		savedXPFraction = builder
-				.comment("What fraction of player's experience should be stored in Extradimensional Vessel upon their death. "
-						+ "Experience that is not stored will be lost forever. 1.0 means that all experience is saved.")
-				.max(1).getDouble("SavedXPFraction", 1.0);
-
-		builder.popPrefix();
+		damageBonus = config.EnigmaticAmuletDamageBonus;
+		vesselEnabled = config.EnigmaticAmuletVesselEnabled;
+		ownerOnlyVessel = config.EnigmaticAmuletOwnerOnlyVessel;
+		seededColorGen = config.EnigmaticAmuletSeededColorGen;
+		multiequip = config.EnigmaticAmuletMultiequip;
+		savedXPFraction = config.EnigmaticAmuletSavedXPFraction;
 	}
 
 	public enum AmuletColor {

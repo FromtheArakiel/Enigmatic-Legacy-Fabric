@@ -21,8 +21,8 @@ import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 import dev.arakiel.enigmaticlegacy.api.events.LootTableLoadEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingAttackEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingHurtEvent;
+import dev.arakiel.gemini.event.entity.living.LivingAttackEvent;
+import dev.arakiel.gemini.event.entity.living.LivingHurtEvent;
 import dev.arakiel.gemini.event.EventPriority;
 import dev.arakiel.gemini.event.SubscribeEvent;
 
@@ -37,7 +37,7 @@ public class EtheriumEventHandler {
 
 	@SubscribeEvent
 	public void onEntityHurt(LivingHurtEvent event) {
-		if (event.getEntity() instanceof Player player && event.getAmount() > 0) {
+		if (event.getLivingEntity() instanceof Player player && event.getAmount() > 0) {
 			/*
 			 * Handler for knockback feedback and damage reduction of Etherium Armor Shield.
 			 */
@@ -68,7 +68,7 @@ public class EtheriumEventHandler {
 		 */
 
 		if (event.getEntity() instanceof Player) {
-			Player player = (Player) event.getEntity();
+			Player player = (Player) event.getLivingEntity();
 
 			if (event.getSource().getDirectEntity() instanceof AbstractHurtingProjectile || event.getSource().getDirectEntity() instanceof AbstractArrow) {
 				if (EtheriumArmor.hasShield(player)) {

@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import net.minecraft.core.Holder;
@@ -11,7 +13,6 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.handlers.EnigmaticEventHandler;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
@@ -19,7 +20,6 @@ import dev.arakiel.enigmaticlegacy.helpers.ItemNBTHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticSounds;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
@@ -49,25 +49,11 @@ public class MiningCharm extends ItemBaseCurio implements TooltipItem {
 	public static double reachDistanceBonus;
 	public static boolean enableNightVision;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("MiningCharm");
+	public static void onConfig(Common config) {
 
-		breakSpeedBonus = builder
-				.comment("Mining speed boost granted by Charm of Treasure Hunter. Defined as percentage.")
-				.max(1000)
-				.getPerhaps("BreakSpeed", 30);
-
-		reachDistanceBonus = builder
-				.comment("Additional block reach granted by Charm of Treasure Hunter.")
-				.max(16)
-				.getDouble("ReachDistance", 2.15);
-
-		enableNightVision = builder
-				.comment("Whether Night Vision ability of Charm of Treasure Hunter should be enabled.")
-				.getBoolean("EnableNightVision", true);
-
-		builder.popPrefix();
+		breakSpeedBonus = new Perhaps(config.MiningCharmBreakSpeed);
+		reachDistanceBonus = config.MiningCharmReachDistance;
+		enableNightVision = config.MiningCharmEnableNightVision;
 	}
 
 	public final int nightVisionDuration = 310;

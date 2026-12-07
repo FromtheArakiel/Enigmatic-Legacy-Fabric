@@ -1,5 +1,6 @@
 package dev.arakiel.enigmaticlegacy.packets.clients;
 
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
@@ -27,7 +28,7 @@ public class PacketSlotUnlocked {
 	}
 
 	public static void handle(PacketSlotUnlocked msg, Supplier<NetworkEvent.Context> ctx) {
-		ctx.get().enqueueWork(() -> EnigmaticLegacy.PROXY.handleSlotUnlocked(msg.type));
+		ctx.get().enqueueWork(() -> ClientRuntime.INSTANCE.handleSlotUnlocked(msg.type));
 		ctx.get().setPacketHandled(true);
 	}
 

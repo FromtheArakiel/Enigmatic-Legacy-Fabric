@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.List;
@@ -7,7 +9,6 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ExperienceHelper;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
@@ -15,7 +16,6 @@ import dev.arakiel.enigmaticlegacy.helpers.ItemNBTHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticSounds;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -36,17 +36,9 @@ import dev.arakiel.curiosfabric.api.SlotContext;
 public class XPScroll extends ItemBaseCurio implements TooltipItem {
 	public static double xpCollectionRange;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("XPScroll");
+	public static void onConfig(Common config) {
 
-		xpCollectionRange = builder
-				.comment("Range in which Scroll of Ageless Wisdom collects experience orbs when active.")
-				.min(1)
-				.max(128)
-				.getDouble("CollectionRange", 16.0);
-
-		builder.popPrefix();
+		xpCollectionRange = config.XPScrollCollectionRange;
 	}
 
 	public final int xpPortion = 5;

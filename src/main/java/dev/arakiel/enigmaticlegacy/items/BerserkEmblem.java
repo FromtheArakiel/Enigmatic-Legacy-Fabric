@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.client.ClientBridge;
 import net.minecraft.core.Holder;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -10,12 +12,10 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ICursed;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
@@ -37,27 +37,12 @@ public class BerserkEmblem extends ItemBaseCurio implements ICursed , TooltipIte
 	public static double movementSpeed;
 	public static double damageResistance;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("BerserkEmblem");
+	public static void onConfig(Common config) {
 
-		attackDamage = builder
-				.comment("Damage increase provided by Emblem of Bloodstained Valor for each missing percent of health. Measured as percentage.")
-				.getDouble("DamageBoost", 1);
-
-		attackSpeed = builder
-				.comment("Attack speed increase provided by Emblem of Bloodstained Valor for each missing percent of health. Measured as percentage.")
-				.getDouble("AttackSpeedBoost", 1);
-
-		movementSpeed = builder
-				.comment("Movement speed increase provided by Emblem of Bloodstained Valor for each missing percent of health. Measured as percentage.")
-				.getDouble("SpeedBoost", 0.5);
-
-		damageResistance = builder
-				.comment("Damage resistance provided by Emblem of Bloodstained Valor for each missing percent of health. Measured as percentage.")
-				.getDouble("ResistanceBoost", 0.5);
-
-		builder.popPrefix();
+		attackDamage = config.BerserkEmblemDamageBoost;
+		attackSpeed = config.BerserkEmblemAttackSpeedBoost;
+		movementSpeed = config.BerserkEmblemSpeedBoost;
+		damageResistance = config.BerserkEmblemResistanceBoost;
 	}
 
 

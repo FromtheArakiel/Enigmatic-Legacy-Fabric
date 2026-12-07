@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.List;
@@ -9,12 +11,10 @@ import java.util.WeakHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ExperienceHelper;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -29,15 +29,9 @@ import dev.arakiel.curiosfabric.api.SlotContext;
 public class HeavenScroll extends ItemBaseCurio implements TooltipItem {
 	public static double xpCostModifier;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("HeavenScroll");
+	public static void onConfig(Common config) {
 
-		xpCostModifier = builder
-				.comment("Multiplier for experience consumption by Gift of the Heaven.")
-				.getDouble("XPCostModifier", 1.0);
-
-		builder.popPrefix();
+		xpCostModifier = config.HeavenScrollXPCostModifier;
 	}
 
 	public Map<Player, Integer> flyMap = new WeakHashMap<Player, Integer>();

@@ -81,7 +81,11 @@ public class TwistedMirror extends ItemBase implements ICursed , TooltipItem {
 
 	@Override
 	public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
-		if (EnigmaticLegacy.PROXY.isInVanillaDimension(player) && SuperpositionHandler.isTheCursedOne(player) && !player.getCooldowns().isOnCooldown(this)) {
+		if ((player.level().dimension().equals(Level.OVERWORLD)
+				|| player.level().dimension().equals(Level.NETHER)
+				|| player.level().dimension().equals(Level.END))
+				&& SuperpositionHandler.isTheCursedOne(player)
+				&& !player.getCooldowns().isOnCooldown(this)) {
 			player.startUsingItem(hand);
 
 			if (player instanceof ServerPlayer) {

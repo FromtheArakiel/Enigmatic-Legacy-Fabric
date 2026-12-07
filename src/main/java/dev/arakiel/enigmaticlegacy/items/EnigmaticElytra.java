@@ -46,8 +46,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.Vec3;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent.Phase;
+import dev.arakiel.gemini.event.entity.player.PlayerTickEvent;
 import dev.arakiel.gemini.event.SubscribeEvent;
 import dev.arakiel.enigmaticlegacy.api.network.EnigmaticNetwork;
 import dev.arakiel.curiosfabric.api.SlotContext;
@@ -176,8 +175,8 @@ public class EnigmaticElytra extends ItemBaseCurio implements IBindable, Equipab
 	}
 
 	@SubscribeEvent
-	public void onPlayerTick(TickEvent.PlayerTickEvent event) {
-		if (event.phase == Phase.START && event.player instanceof ServerPlayer player) {
+	public void onPlayerTick(PlayerTickEvent event) {
+		if (event.getPhase() == PlayerTickEvent.Phase.PRE && event.getPlayer() instanceof ServerPlayer player) {
 			if (TransientPlayerData.get(player).isElytraBoosting()) {
 				this.boostPlayer(player);
 
@@ -195,13 +194,13 @@ public class EnigmaticElytra extends ItemBaseCurio implements IBindable, Equipab
 	}
 
 	@SubscribeEvent
-	public void onPlayerTickClient(TickEvent.PlayerTickEvent event) {
-		if (event.phase == Phase.START && event.player.level().isClientSide()) {
-			Player player = event.player;
+	public void onPlayerTickClient(PlayerTickEvent event) {
+		if (event.getPhase() == PlayerTickEvent.Phase.PRE && event.getPlayer().level().isClientSide()) {
+			Player player = event.getPlayer();
 
 			if (TransientPlayerData.get(player).isElytraBoosting()) {
 				if (!player.isFallFlying()) {
-					if (event.player == dev.arakiel.enigmaticlegacy.api.client.ClientBridge
+					if (event.getPlayer() == dev.arakiel.enigmaticlegacy.api.client.ClientBridge
 							.getClientPlayer()) {
 						this.handleBoosting(player);
 						return;

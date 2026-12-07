@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import dev.arakiel.enigmaticlegacy.items.EndAnchor;
 import dev.arakiel.enigmaticlegacy.items.InfernalShield;
 import dev.arakiel.gemini.event.GeminiEvents;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent;
+import dev.arakiel.gemini.event.entity.player.PlayerTickEvent;
 
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,12 +32,12 @@ public abstract class MixinPlayer extends LivingEntity {
 
 	@Inject(method = "tick", at = @At("HEAD"))
 	private void onPlayerTickStart(CallbackInfo info) {
-		GeminiEvents.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.START, (Player) (Object) this));
+		GeminiEvents.post(new PlayerTickEvent((Player) (Object) this, PlayerTickEvent.Phase.PRE));
 	}
 
 	@Inject(method = "tick", at = @At("TAIL"))
 	private void onPlayerTickEnd(CallbackInfo info) {
-		GeminiEvents.post(new TickEvent.PlayerTickEvent(TickEvent.Phase.END, (Player) (Object) this));
+		GeminiEvents.post(new PlayerTickEvent((Player) (Object) this, PlayerTickEvent.Phase.POST));
 	}
 
 }

@@ -101,7 +101,7 @@ public class RevelationTome extends ItemBase implements TooltipItem {
 				RevelationGainTrigger.INSTANCE.trigger((ServerPlayer) player, this.theType, currentPoints + revelation);
 				RevelationGainTrigger.INSTANCE.trigger((ServerPlayer) player, TomeType.GENERIC, RevelationTome.getGenericPoints(player));
 			} else {
-				EnigmaticLegacy.PROXY.pushRevelationToast(stack, xp, revelation);
+				dev.arakiel.enigmaticlegacy.proxy.ClientRuntime.INSTANCE.pushRevelationToast(stack, xp, revelation);
 			}
 
 			player.swing(hand);

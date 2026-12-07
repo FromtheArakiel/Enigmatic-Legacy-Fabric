@@ -1,27 +1,38 @@
 package dev.arakiel.enigmaticlegacy.config;
 
+import java.io.IOException;
 import java.lang.reflect.Field;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+
+import com.google.common.collect.Multimap;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
 import dev.arakiel.enigmaticlegacy.api.items.IPerhaps;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
-import com.google.common.base.Objects;
-import com.google.common.collect.Multimap;
-
+import dev.arakiel.gemini.config.ConfigHandle;
+import dev.arakiel.gemini.config.GeminiConfig;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.core.registries.BuiltInRegistries;
 
 public class EnigmaticConfigHandler {
-        private static final Map<Field, Boolean> ITEMS_OPTIONS = new HashMap<>();
+	private static final Pattern LEGACY_ENTRY_STORAGE = Pattern.compile(
+			"(?ms)^entries\\s*=\\s*\\[.*?\\]\\s*(?:\\R|$)");
+	private static final Map<Field, Boolean> ITEMS_OPTIONS = new HashMap<>();
+	private static final List<ResourceLocation> BOSSES = new ArrayList<>();
+
+	private static ConfigHandle<Common> commonHandle;
 
 	public enum TextOverflowMode {
 		OVERFLOW,
@@ -39,203 +50,124 @@ public class EnigmaticConfigHandler {
 	public static int maxSoulCrystalLoss;
 	public static double earthHeartChance;
 
-	private static final List<ResourceLocation> bossList = new ArrayList<>();
-
-	// Client-Only
-
 	public static TextOverflowMode acknowledgmentOverflowMode;
 	public static boolean angelBlessingDoubleJump;
 	public static boolean disableQuoteSubtitles;
 
-	public static boolean isItemEnabled(Object item) {
-		if (item == null)
-			return false;
-
-		// TODO Try to put EnabledCondition in recipe unlocking advancements
-
-		for (Field optionalItemField : ITEMS_OPTIONS.keySet()) {
-			try {
-				//System.out.println("Field: " + optionalItemField);
-				if (optionalItemField.get(null) != null) {
-					Object optionalItem = optionalItemField.get(null);
-					//System.out.println("Object: " + optionalItem);
-					//System.out.println("Passed object: " + item);
-					//System.out.println("Equal?: " + Objects.equal(item, optionalItem));
-
-					if (Objects.equal(item, optionalItem) && ITEMS_OPTIONS.get(optionalItemField) != null)
-						//System.out.println("Checks out; returning this boy.");
-						return ITEMS_OPTIONS.get(optionalItemField);
-				}
-			} catch (Exception ex) {
-				ex.printStackTrace();
-			}
-		}
-
-		if (item instanceof IPerhaps)
-			return ((IPerhaps)item).isForMortals();
-		else
-			return true;
-	}
-
-
 	public static void initialize() {
-                EnigmaticConfig.Builder configBuilder = EnigmaticConfig.Builder.common("enigmaticlegacy-common");
-
-		loadCommon(configBuilder);
-
-		configBuilder.setReloadable();
+		removeLegacyEntryStorage(GeminiConfig.root()
+				.resolve(EnigmaticLegacy.MODID)
+				.resolve("common.toml"));
+		commonHandle = GeminiConfig.register(Common.class);
+		applyCommon(commonHandle.value());
+		commonHandle.addListener(EnigmaticConfigHandler::applyCommon);
 
 		if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) {
 			return;
 		}
 
-                EnigmaticConfig.Builder clientBuilder = EnigmaticConfig.Builder.client("enigmaticlegacy-client");
-
-		loadClient(clientBuilder);
-
-		clientBuilder.setReloadable();
+		removeLegacyEntryStorage(GeminiConfig.root()
+				.resolve(EnigmaticLegacy.MODID)
+				.resolve("client.toml"));
+		ConfigHandle<Client> client = GeminiConfig.register(Client.class);
+		applyClient(client.value());
+		client.addListener(EnigmaticConfigHandler::applyClient);
 	}
 
-	private static void loadClient(final EnigmaticConfig.Builder client) {
-		client.loadConfigFile();
-		client.pushCategory("Generic Config", "Some more different stuff");
+	private static void applyCommon(Common config) {
+		customDungeonLootEnabled = config.CustomDungeonLootEnabled;
+		bonusWoolRecipesEnabled = config.BonusWoolRecipesEnabled;
+		crashOnUnnamedPool = config.CrashOnUnnamedPool;
+		disableAOEShiftSuppression = config.DisableAOEShiftSuppression;
+		retriggerRecipeUnlocks = config.RetriggerRecipeUnlocks;
+		soulCrystalsMode = config.SoulCrystalsMode;
+		maxSoulCrystalLoss = config.MaxSoulCrystalLoss;
+		earthHeartChance = config.CustomLootEarthHeartChance;
 
-		acknowledgmentOverflowMode = client
-				.comment("Text overflow mode which should be used by The Acknowledgment specifically. This is separate from Patchouli's"
-						+ " global setting since it uses RESIZE by default, which unpromptly attempts to rescale font even when no rescaling"
-						+ " is neccessary, and it is never neccessary for The Acknowledgment thanks to my continuous efforts to make texts fit"
-						+ " perfectly on each and every page.")
-				.clientOnly()
-				.getEnum("AcknowledgmentOverflowMode", TextOverflowMode.OVERFLOW, TextOverflowMode.values());
-
-		angelBlessingDoubleJump = client
-				.comment("If false, active ability of Angel's Blessing will not be triggerable by pressing jump key in mid-air.")
-				.clientOnly()
-				.getBoolean("AngelBlessingDoubleJump", true);
-
-		disableQuoteSubtitles = client
-				.comment("If true, disables subtitles for The Architect's narration.")
-				.clientOnly()
-				.getBoolean("DisableQuoteSubtitles", false);
-
-		SuperpositionHandler.dispatchWrapperToHolders(EnigmaticLegacy.MODID, client);
-
-		client.popCategory();
-		client.build();
-	}
-
-	private static void loadCommon(final EnigmaticConfig.Builder builder) {
-		builder.loadConfigFile();
-		builder.pushCategory("Accessibility Options",
-				"You may disable certain items or features from being obtainable/usable here." + System.lineSeparator() + System.lineSeparator() +
-				"A BLASTED WARNING, PLEASE READ CAREFULLY:" + System.lineSeparator() +
-				"This WILL NOT \"delete\" any of the items from the mod. For items, none of the options here do more than" + System.lineSeparator() +
-				"just disable default ways of obtaining them. For stuff in dungeon loot - it is removed from dungeon loot, " + System.lineSeparator() +
-				"for starter items - no longer given at the start, for craftables - default recipe is disabled." + System.lineSeparator() +
-				"If you're a modpack developer or whatever, that is your way to add your own ways of obtaining them." + System.lineSeparator() +
-				"Want to disable Enigmatic Amulet/Ring of the Seven Curses from being granted to player when they spawn?" + System.lineSeparator() +
-				"HERE IS THE PLACE AND TIME, COME ON AND SLAM!" + System.lineSeparator() + System.lineSeparator() +
-				"Please note that as of release 2.6.0 of Enigmatic Legacy, those options are automatically generated" + System.lineSeparator() +
-				"for most items in the mod. They may refer to items that do not exist yet or are not obtainable in any" + System.lineSeparator() +
-				"case, and may not work for certain items due to non-generic obtaining methods or generic oversight." + System.lineSeparator() + System.lineSeparator() +
-				"If you discover option that does not work, but for whatever reason you really need it, submit an issue" + System.lineSeparator() +
-				"pointing out to such option here: https://github.com/Extegral/Enigmatic-Legacy/issues");
-
-		customDungeonLootEnabled = builder
-				.comment("Whether or not this mod should add any custom loot to dungeon chests' loot tables. This options is mainly "
-						+ "for modpack developers and enables them to re-add that loot on their own terms, since no other ways of "
-						+ "modifying what Enigmatic Legacy adds to loot tables currently exist.")
-				.sync()
-				.getBoolean("CustomDungeonLootEnabled", true);
-
-		bonusWoolRecipesEnabled = builder
-				.comment("Whether or not bonus recipes for wool dyeing should be enabled.")
-				.sync()
-				.getBoolean("BonusWoolRecipesEnabled", true);
-
-		crashOnUnnamedPool = builder
-				.comment("Whether or not Enigmatic Legacy should purposefully crash client whenever any mod tries to inject unnamed "
-						+ "LootPool into any loot table. If false, stacktraces will be printed to log but game will proceed as normal.")
-				.getBoolean("CrashOnUnnamedPool", true);
-
-		disableAOEShiftSuppression = builder
-				.comment("If true, tools with area of effect abilities will not have those abilities disabled when player holds Shift (crouches).")
-				.sync()
-				.getBoolean("DisableAOEShiftSuppression", false);
-
-		retriggerRecipeUnlocks = builder
-				.comment("If true, Enigmatic Legacy will cycle through each player's recipe book and trigger 'minecraft:recipe_unlocked' criterion trigger for everything that they have unlocked upon player joining the world.")
-				.getBoolean("RetriggerRecipeUnlocks", true);
-
-		Multimap<String, Field> accessibilityGeneratorMap = SuperpositionHandler.retainAccessibilityGeneratorMap(EnigmaticLegacy.MODID);
 		ITEMS_OPTIONS.clear();
-		builder.forceSynchronized(true);
-
+		Multimap<String, Field> accessibilityGeneratorMap =
+				SuperpositionHandler.accessibilityGeneratorMap();
 		for (String itemName : accessibilityGeneratorMap.keySet()) {
-			String optionName = itemName.replaceAll("[^a-zA-Z0-9]", "")+"Enabled";
-			//String firstLetter = optionName.substring(0, 2).toLowerCase();
-			//optionName = firstLetter + optionName.substring(1, optionName.length());
-
-			boolean param = builder.comment("Whether or not " + itemName + " should be enabled.").getBoolean(optionName, true);
+			String optionName = itemName.replaceAll("[^a-zA-Z0-9]", "") + "Enabled";
+			boolean enabled = readItemEnabled(optionName);
 			for (Field associatedField : accessibilityGeneratorMap.get(itemName)) {
-				ITEMS_OPTIONS.put(associatedField, param);
+				ITEMS_OPTIONS.put(associatedField, enabled);
 			}
 		}
 
-		builder.forceSynchronized(false);
-		builder.popCategory();
+		BOSSES.clear();
+		config.CompleteBossList.stream()
+				.map(ResourceLocation::parse)
+				.forEach(BOSSES::add);
 
+		for (var consumer : ConfigHolders.COMMON) {
+			consumer.accept(config);
+		}
+	}
 
-		builder.pushCategory("Generic Config", "Some different stuff");
+	private static boolean readItemEnabled(String optionName) {
+		try {
+			return (boolean) commonHandle.get(optionName);
+		} catch (IllegalArgumentException exception) {
+			throw new IllegalStateException(
+					"Configurable item has no matching Gemini field: " + optionName,
+					exception);
+		}
+	}
 
-		soulCrystalsMode = builder
-				.comment("Soul Crystals mechanic mode. 0 - disabled unless enforced by specific in-game items; 1 - also enabled when keepInventory is true; 2 - always enabled.")
-				.max(2)
-				.getInt("SoulCrystalsMode", 0);
+	private static void applyClient(Client config) {
+		acknowledgmentOverflowMode = config.AcknowledgmentOverflowMode;
+		angelBlessingDoubleJump = config.AngelBlessingDoubleJump;
+		disableQuoteSubtitles = config.DisableQuoteSubtitles;
 
-		maxSoulCrystalLoss = builder
-				.comment("Maximum amount of Soul Crystals a player can lose before they won't drop anymore."
-						+ " If set to 10 - player can loose all of them, and doing so will result in permadeath."
-						+ " Each crystal lost subtracts 10% of from their maximum possible health value.")
-				.min(1)
-				.max(10)
-				.getInt("MaxSoulCrystalLoss", 9);
+		for (var consumer : ConfigHolders.CLIENT) {
+			consumer.accept(config);
+		}
+	}
 
-		builder.pushPrefix("CustomLoot");
-		earthHeartChance = builder
-				.comment("The chance for Heart of the Earth to replace loot from suspicious blocks.")
-				.getDouble("EarthHeartChance", 0.03);
-		builder.popPrefix();
+	public static boolean isItemEnabled(Object item) {
+		if (item == null) {
+			return false;
+		}
 
-		bossList.clear();
-		String[] bosses = builder.getStringList("CompleteBossList", "Generic Config", new String[] { "minecraft:ender_dragon", "minecraft:wither", "minecraft:elder_guardian" }, "List of entities that should be accounted for as bosses"
-				+ " by The Twist and The Infinitum. Changing this option requires game restart to take effect.");
+		for (Map.Entry<Field, Boolean> entry : ITEMS_OPTIONS.entrySet()) {
+			try {
+				Object optionalItem = entry.getKey().get(null);
+				if (item == optionalItem) {
+					return entry.getValue();
+				}
+			} catch (IllegalAccessException exception) {
+				throw new IllegalStateException("Cannot read configurable item field", exception);
+			}
+		}
 
-		Arrays.stream(bosses).forEach(entry -> bossList.add(ResourceLocation.parse(entry)));
-
-		builder.popCategory();
-
-
-		builder.pushCategory("Balance Options", "Various options that mostly affect individual items");
-		builder.forceSynchronized(true);
-		SuperpositionHandler.dispatchWrapperToHolders(EnigmaticLegacy.MODID, builder);
-		builder.forceSynchronized(false);
-		builder.popCategory();
-
-		builder.build();
-
-		//builder.comment("Balancing and other option for all the spellstones").push("Spellstones Options");
-		//builder.pop();
-
+		return !(item instanceof IPerhaps perhaps) || perhaps.isForMortals();
 	}
 
 	public static boolean isBoss(LivingEntity entity) {
-		return bossList.stream().anyMatch(id -> id.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
+		return BOSSES.stream()
+				.anyMatch(id -> id.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())));
 	}
 
 	public static boolean isBossOrPlayer(LivingEntity entity) {
 		return entity instanceof Player || isBoss(entity);
 	}
 
-}
+	private static void removeLegacyEntryStorage(Path path) {
+		if (!Files.exists(path)) {
+			return;
+		}
 
+		try {
+			String content = Files.readString(path);
+			String cleaned = LEGACY_ENTRY_STORAGE.matcher(content).replaceFirst("");
+			if (!cleaned.equals(content)) {
+				Files.writeString(path, cleaned);
+				EnigmaticLegacy.LOGGER.info(
+						"Removed legacy encoded config storage from " + path.getFileName());
+			}
+		} catch (IOException exception) {
+			throw new IllegalStateException("Failed to upgrade config " + path, exception);
+		}
+	}
+}

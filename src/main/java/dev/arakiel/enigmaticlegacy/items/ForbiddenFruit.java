@@ -9,12 +9,12 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBase;
 import dev.arakiel.enigmaticlegacy.objects.TransientPlayerData;
 import dev.arakiel.enigmaticlegacy.triggers.ForbiddenFruitTrigger;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -40,29 +40,14 @@ public class ForbiddenFruit extends ItemBase implements TooltipItem {
 	public static boolean renderHungerBar;
 	public static boolean replaceHungerBar;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("ForbiddenFruit");
-		if (!builder.isClient()) {
-			regenerationSubtraction = builder
-					.comment("How much should be subtracted from regeneration of player who have consumed The Forbidden Fruit. ")
-					.max(100)
-					.getPerhaps("RegenerationSubtraction", 80);
+        public static void onConfig(Common config) {
+                regenerationSubtraction = new Perhaps(config.ForbiddenFruitRegenerationSubtraction);
+                debuffDurationMultiplier = config.ForbiddenFruitDebuffDurationMultiplier;
+        }
 
-			debuffDurationMultiplier = builder
-					.comment("Multiplier for duration of debuffs applied upon consumption of The Forbidden Fruit. Setting it to 0 will disable debuffs entirely.")
-					.getDouble("DebuffDurationMultiplier", 1.0);
-		} else {
-			renderHungerBar = builder
-					.comment("Whether or not hunger bar should be rendered at all after Forbidden Fruit was consumed.")
-					.getBoolean("RenderHungerbar", true);
-
-			replaceHungerBar = builder
-					.comment("Whether or not food icons on hunger bar should be replaced when custom ones after Forbidden Fruit was consumed.")
-					.getBoolean("ReplaceHungerBar", true);
-		}
-
-		builder.popPrefix();
+        public static void onClientConfig(Client config) {
+                renderHungerBar = config.ForbiddenFruitRenderHungerbar;
+                replaceHungerBar = config.ForbiddenFruitReplaceHungerBar;
 	}
 
 	public ForbiddenFruit() {

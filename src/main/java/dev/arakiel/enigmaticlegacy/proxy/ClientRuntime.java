@@ -69,18 +69,17 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class ClientProxy extends CommonProxy {
+public final class ClientRuntime {
+	public static final ClientRuntime INSTANCE = new ClientRuntime();
 	private static final Random RANDOM = new Random();
 	protected final List<InfinitumCounterEntry> theInfinitumHoldTicks;
 
-	public ClientProxy() {
-		super();
+	private ClientRuntime() {
 		this.theInfinitumHoldTicks = new ArrayList<>();
 
 		GeminiEvents.register(QuoteHandler.INSTANCE);
 	}
 
-	@Override
 	public void displayPermadeathScreen() {
 		if (Minecraft.getInstance().level != null) {
 			boolean local = Minecraft.getInstance().isLocalServer();
@@ -100,12 +99,10 @@ public class ClientProxy extends CommonProxy {
 		Minecraft.getInstance().setScreen(permadeath);
 	}
 
-	@Override
 	public void clearTransientData() {
 		this.theInfinitumHoldTicks.clear();
 	}
 
-	@Override
 	public void displayReviveAnimation(int entityID, int reviveType) {
 		Player player = this.getClientPlayer();
 		Entity entity = player.level().getEntity(entityID);
@@ -135,7 +132,6 @@ public class ClientProxy extends CommonProxy {
 		}
 	}
 
-	@Override
 	public void handleItemPickup(int pickuper_id, int item_id) {
 		try {
 			Entity pickuper = Minecraft.getInstance().level.getEntity(pickuper_id);
@@ -144,14 +140,13 @@ public class ClientProxy extends CommonProxy {
 			// TODO Verify fix... someday
 
 			Minecraft.getInstance().particleEngine.add(new PermanentItemPickupParticle(Minecraft.getInstance().getEntityRenderDispatcher(), Minecraft.getInstance().renderBuffers(), Minecraft.getInstance().level, pickuper, entity));
-			Minecraft.getInstance().level.playLocalSound(pickuper.getX(), pickuper.getY(), pickuper.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, (ClientProxy.RANDOM.nextFloat() - ClientProxy.RANDOM.nextFloat()) * 1.4F + 2.0F, false);
+			Minecraft.getInstance().level.playLocalSound(pickuper.getX(), pickuper.getY(), pickuper.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F, (ClientRuntime.RANDOM.nextFloat() - ClientRuntime.RANDOM.nextFloat()) * 1.4F + 2.0F, false);
 		} catch (Throwable ex) {
 			Exception log = new Exception("Unknown error when rendering permanent item pickup", ex);
 			EnigmaticLegacy.LOGGER.catching(log);
 		}
 	}
 
-	@Override
 	public void initAuxiliaryRender() {
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
 			if (entityRenderer instanceof PlayerRenderer playerRenderer) {
@@ -196,7 +191,6 @@ public class ClientProxy extends CommonProxy {
 		BlockEntityRenderers.register(EnigmaticTiles.END_ANCHOR, EndAnchorRenderer::new);
 	}
 
-	@Override
 	public void updateInfinitumCounters() {
 		for (InfinitumCounterEntry entry : new ArrayList<>(this.theInfinitumHoldTicks)) {
 			if (entry.getPlayer() == null || entry.getStack() == null) {
@@ -245,7 +239,6 @@ public class ClientProxy extends CommonProxy {
 		}
 	}
 
-	@Override
 	public void initEntityRendering() {
 		EntityRendererRegistry.register(EnigmaticEntities.PERMANENT_ITEM_ENTITY,
 				renderManager -> new PermanentItemRenderer(renderManager, Minecraft.getInstance().getItemRenderer()));
@@ -253,32 +246,28 @@ public class ClientProxy extends CommonProxy {
 		EntityRendererRegistry.register(EnigmaticEntities.ULTIMATE_WITHER_SKULL, UltimateWitherSkullRenderer::new);
 	}
 
-	@Override
 	public void loadComplete() {
 		this.initAuxiliaryRender();
 	}
 
-	@Override
 	public boolean isInVanillaDimension(Player player) {
-		return player.level().dimension().equals(this.getOverworldKey()) || player.level().dimension().equals(this.getNetherKey()) || player.level().dimension().equals(this.getEndKey());
+		return player.level().dimension().equals(Level.OVERWORLD)
+				|| player.level().dimension().equals(Level.NETHER)
+				|| player.level().dimension().equals(Level.END);
 	}
 
-	@Override
 	public boolean isInDimension(Player player, ResourceKey<Level> world) {
 		return player.level().dimension().equals(world);
 	}
 
-	@Override
 	public Level getCentralWorld() {
 		return Minecraft.getInstance().level;
 	}
 
-	@Override
 	public UseAnim getVisualBlockAction() {
 		return UseAnim.BLOCK;
 	}
 
-	@Override
 	public Player getPlayer(UUID playerID) {
 		if (Minecraft.getInstance().level != null)
 			return Minecraft.getInstance().level.getPlayerByUUID(playerID);
@@ -286,13 +275,11 @@ public class ClientProxy extends CommonProxy {
 			return null;
 	}
 
-	@Override
 	public void pushRevelationToast(ItemStack renderedStack, int xp, int knowledge) {
 		ToastComponent gui = Minecraft.getInstance().getToasts();
 		gui.addToast(new RevelationTomeToast(renderedStack, xp, knowledge));
 	}
 
-	@Override
 	@SuppressWarnings("deprecation")
 	public void spawnBonemealParticles(Level world, BlockPos pos, int data) {
 		if (data == 0) {
@@ -333,17 +320,14 @@ public class ClientProxy extends CommonProxy {
 		}
 	}
 
-	@Override
 	public Player getClientPlayer() {
 		return Minecraft.getInstance().player;
 	}
 
-	@Override
 	public String getClientUsername() {
 		return Minecraft.getInstance().getUser().getName();
 	}
 
-	@Override
 	public void handleSlotUnlocked(String type) {
 		ItemStack stack;
 
@@ -359,25 +343,21 @@ public class ClientProxy extends CommonProxy {
 		Minecraft.getInstance().getToasts().addToast(new SlotUnlockedToast(stack, type));
 	}
 
-	@Override
 	public void playQuote(Quote quote, int delayTicks) {
 		QuoteHandler.INSTANCE.playQuote(quote, delayTicks);
 	}
 
-	@Override
 	public boolean isClientLevelReady() {
 		Minecraft minecraft = Minecraft.getInstance();
 		return minecraft.level != null && minecraft.screen == null;
 	}
 
-	@Override
 	public void registerKeyBinds() {
 		EnigmaticKeybindHandler keybinds = EnigmaticLegacyClient.KEYBIND_HANDLER;
 		keybinds.registerKeyBinds();
 		GeminiEvents.register(keybinds);
 	}
 
-	@Override
 	public void handleClientTick() {
 		this.updateInfinitumCounters();
 	}
@@ -397,7 +377,6 @@ public class ClientProxy extends CommonProxy {
 		return 0;
 	}
 
-	@Override
 	public void registerTooltipProviders() {
 		GeminiEvents.listen(ItemTooltipEvent.class, event -> {
 			if (event.getStack().getItem() instanceof TooltipItem tooltipItem) {
@@ -407,7 +386,6 @@ public class ClientProxy extends CommonProxy {
 		});
 	}
 
-	@Override
 	public void initClientSetup() {
 		this.onClientSetup();
 	}

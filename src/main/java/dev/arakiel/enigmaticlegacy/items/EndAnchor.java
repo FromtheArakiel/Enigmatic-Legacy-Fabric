@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -9,13 +11,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.blocks.BlockEndAnchor;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.GenericBlockItem;
 import dev.arakiel.enigmaticlegacy.objects.AnchorSearchResult;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticBlocks;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -36,28 +36,12 @@ public class EndAnchor extends GenericBlockItem implements TooltipItem {
 	public static Perhaps chargeSaveChance;
 	public static final List<ResourceLocation> DIMENSION_BLACKLIST = new ArrayList<>();
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EndAnchor");
-
-		if (!builder.isClient()) {
-			endExclusiveMode = builder
-					.comment("If true, Dimensional Anchor will only work in The End.")
-					.sync()
-					.getBoolean("EndExclusiveMode", false);
-
-			chargeSaveChance = builder
-					.comment("Chance that Dimensional Anchor will not spend a charge upon player respawn")
-					.getPerhaps("ChargeSaveChance", 35);
-		}
-
-		builder.popPrefix();
+	public static void onConfig(Common config) {
+                endExclusiveMode = config.EndAnchorEndExclusiveMode;
+		chargeSaveChance = new Perhaps(config.EndAnchorChargeSaveChance);
 
 		DIMENSION_BLACKLIST.clear();
-		String[] blacklist = builder.getStringList("EndAnchorDimensionBlacklist", builder.getCurrentCategory(), new String[0],
-				"List of specific dimensions in which Dimensional Anchor will not work. If you want it to only work in The End - use EndExclusiveMode instead."
-						+ " Examples: minecraft:overworld, minecraft:the_nether");
-
+                String[] blacklist = config.EndAnchorDimensionBlacklist.toArray(String[]::new);
 		Arrays.stream(blacklist).forEach(entry -> DIMENSION_BLACKLIST.add(ResourceLocation.parse(entry)));
 	}
 

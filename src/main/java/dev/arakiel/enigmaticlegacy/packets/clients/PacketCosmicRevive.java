@@ -1,5 +1,6 @@
 package dev.arakiel.enigmaticlegacy.packets.clients;
 
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
@@ -31,9 +32,9 @@ public class PacketCosmicRevive {
 	public static void handle(PacketCosmicRevive msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
 			if (msg.reviveType == 0) {
-				EnigmaticLegacy.PROXY.displayReviveAnimation(msg.entityID, msg.reviveType);
+				ClientRuntime.INSTANCE.displayReviveAnimation(msg.entityID, msg.reviveType);
 			} else {
-				Player player = EnigmaticLegacy.PROXY.getClientPlayer();
+				Player player = ClientRuntime.INSTANCE.getClientPlayer();
 					if (player == null) {
 						return;
 					}
@@ -43,7 +44,7 @@ public class PacketCosmicRevive {
 				if (entity == player) {
 					EnigmaticEventHandler.scheduledCubeRevive = 5;
 				} else {
-					EnigmaticLegacy.PROXY.displayReviveAnimation(msg.entityID, msg.reviveType);
+					ClientRuntime.INSTANCE.displayReviveAnimation(msg.entityID, msg.reviveType);
 				}
 			}
 		});

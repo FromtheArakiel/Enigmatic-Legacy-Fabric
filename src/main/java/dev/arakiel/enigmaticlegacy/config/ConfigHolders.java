@@ -1,60 +1,67 @@
 package dev.arakiel.enigmaticlegacy.config;
 
 import java.util.List;
+import java.util.function.Consumer;
+
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 
 /**
- * Classes that contribute to the config. The original mod discovered them by scanning the
- * annotations of the mod jar; the list is explicit here.
+ * Explicit registration of gameplay config consumers.
  */
-
 public final class ConfigHolders {
-	public static final List<Class<?>> SUBSCRIBE_CONFIG = List.of(
-			dev.arakiel.enigmaticlegacy.config.EtheriumConfigHandler.class,
-			dev.arakiel.enigmaticlegacy.effects.GrowingBloodlustEffect.class,
-			dev.arakiel.enigmaticlegacy.effects.GrowingHungerEffect.class,
-			dev.arakiel.enigmaticlegacy.effects.MoltenHeartEffect.class,
-			dev.arakiel.enigmaticlegacy.items.AngelBlessing.class,
-			dev.arakiel.enigmaticlegacy.items.AstralBreaker.class,
-			dev.arakiel.enigmaticlegacy.items.AvariceScroll.class,
-			dev.arakiel.enigmaticlegacy.items.BerserkEmblem.class,
-			dev.arakiel.enigmaticlegacy.items.BlazingCore.class,
-			dev.arakiel.enigmaticlegacy.items.CosmicScroll.class,
-			dev.arakiel.enigmaticlegacy.items.CursedRing.class,
-			dev.arakiel.enigmaticlegacy.items.CursedScroll.class,
-			dev.arakiel.enigmaticlegacy.items.EldritchPan.class,
-			dev.arakiel.enigmaticlegacy.items.EndAnchor.class,
-			dev.arakiel.enigmaticlegacy.items.EnderRing.class,
-			dev.arakiel.enigmaticlegacy.items.EnderSlayer.class,
-			dev.arakiel.enigmaticlegacy.items.EnigmaticAmulet.class,
-			dev.arakiel.enigmaticlegacy.items.EnigmaticItem.class,
-			dev.arakiel.enigmaticlegacy.items.EyeOfNebula.class,
-			dev.arakiel.enigmaticlegacy.items.ForbiddenAxe.class,
-			dev.arakiel.enigmaticlegacy.items.ForbiddenFruit.class,
-			dev.arakiel.enigmaticlegacy.items.GolemHeart.class,
-			dev.arakiel.enigmaticlegacy.items.GuardianHeart.class,
-			dev.arakiel.enigmaticlegacy.items.HeavenScroll.class,
-			dev.arakiel.enigmaticlegacy.items.HunterGuidebook.class,
-			dev.arakiel.enigmaticlegacy.items.MagnetRing.class,
-			dev.arakiel.enigmaticlegacy.items.MegaSponge.class,
-			dev.arakiel.enigmaticlegacy.items.MiningCharm.class,
-			dev.arakiel.enigmaticlegacy.items.MonsterCharm.class,
-			dev.arakiel.enigmaticlegacy.items.OblivionStone.class,
-			dev.arakiel.enigmaticlegacy.items.OceanStone.class,
-			dev.arakiel.enigmaticlegacy.items.PetGuidebook.class,
-			dev.arakiel.enigmaticlegacy.items.SuperMagnetRing.class,
-			dev.arakiel.enigmaticlegacy.items.TheInfinitum.class,
-			dev.arakiel.enigmaticlegacy.items.TheTwist.class,
-			dev.arakiel.enigmaticlegacy.items.VoidPearl.class,
-			dev.arakiel.enigmaticlegacy.items.XPScroll.class,
-			dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio.class
+	public static final List<Consumer<Common>> COMMON = List.of(
+			dev.arakiel.enigmaticlegacy.config.EtheriumConfigHandler::onConfig,
+			dev.arakiel.enigmaticlegacy.effects.GrowingBloodlustEffect::onConfig,
+			dev.arakiel.enigmaticlegacy.effects.GrowingHungerEffect::onConfig,
+			dev.arakiel.enigmaticlegacy.helpers.EnigmaticEnchantmentHelper::onConfig,
+			dev.arakiel.enigmaticlegacy.items.AngelBlessing::onConfig,
+			dev.arakiel.enigmaticlegacy.items.AstralBreaker::onConfig,
+			dev.arakiel.enigmaticlegacy.items.AvariceScroll::onConfig,
+			dev.arakiel.enigmaticlegacy.items.BerserkEmblem::onConfig,
+			dev.arakiel.enigmaticlegacy.items.BlazingCore::onConfig,
+			dev.arakiel.enigmaticlegacy.items.CosmicScroll::handleConfig,
+			dev.arakiel.enigmaticlegacy.items.CursedRing::onConfig,
+			dev.arakiel.enigmaticlegacy.items.CursedScroll::onConfig,
+			dev.arakiel.enigmaticlegacy.items.EldritchPan::onConfig,
+			dev.arakiel.enigmaticlegacy.items.EndAnchor::onConfig,
+			dev.arakiel.enigmaticlegacy.items.EnderSlayer::onConfig,
+			dev.arakiel.enigmaticlegacy.items.EnigmaticAmulet::onConfig,
+			dev.arakiel.enigmaticlegacy.items.EnigmaticItem::onConfig,
+			dev.arakiel.enigmaticlegacy.items.EyeOfNebula::onConfig,
+			dev.arakiel.enigmaticlegacy.items.ForbiddenAxe::onConfig,
+			dev.arakiel.enigmaticlegacy.items.ForbiddenFruit::onConfig,
+			dev.arakiel.enigmaticlegacy.items.GolemHeart::onConfig,
+			dev.arakiel.enigmaticlegacy.items.GuardianHeart::onConfig,
+			dev.arakiel.enigmaticlegacy.items.HeavenScroll::onConfig,
+			dev.arakiel.enigmaticlegacy.items.HunterGuidebook::onConfig,
+			dev.arakiel.enigmaticlegacy.items.MagnetRing::onConfig,
+			dev.arakiel.enigmaticlegacy.items.MegaSponge::onConfig,
+			dev.arakiel.enigmaticlegacy.items.MiningCharm::onConfig,
+			dev.arakiel.enigmaticlegacy.items.MonsterCharm::onConfig,
+			dev.arakiel.enigmaticlegacy.items.OblivionStone::onConfig,
+			dev.arakiel.enigmaticlegacy.items.OceanStone::onConfig,
+			dev.arakiel.enigmaticlegacy.items.PetGuidebook::onConfig,
+			dev.arakiel.enigmaticlegacy.items.SuperMagnetRing::onConfig,
+			dev.arakiel.enigmaticlegacy.items.TheInfinitum::onConfig,
+			dev.arakiel.enigmaticlegacy.items.TheTwist::onConfig,
+			dev.arakiel.enigmaticlegacy.items.VoidPearl::onConfig,
+			dev.arakiel.enigmaticlegacy.items.XPScroll::onConfig,
+			dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio::onConfig
 	);
 
-	public static final List<Class<?>> CONFIGURABLE_ITEMS = List.of(
-			dev.arakiel.enigmaticlegacy.registries.EnigmaticItems.class
+	public static final List<Consumer<Client>> CLIENT = List.of(
+			dev.arakiel.enigmaticlegacy.effects.MoltenHeartEffect::onClientConfig,
+			dev.arakiel.enigmaticlegacy.items.AstralBreaker::onClientConfig,
+			dev.arakiel.enigmaticlegacy.items.BlazingCore::onClientConfig,
+			dev.arakiel.enigmaticlegacy.items.CursedRing::onClientConfig,
+			dev.arakiel.enigmaticlegacy.items.EnderRing::onConfig,
+			dev.arakiel.enigmaticlegacy.items.ForbiddenFruit::onClientConfig,
+			dev.arakiel.enigmaticlegacy.items.MagnetRing::onClientConfig,
+			dev.arakiel.enigmaticlegacy.items.OceanStone::onClientConfig
 	);
 
 	private ConfigHolders() {
 
 	}
-
 }

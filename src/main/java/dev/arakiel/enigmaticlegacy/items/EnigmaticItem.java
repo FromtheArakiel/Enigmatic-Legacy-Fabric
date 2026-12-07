@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.ArrayList;
@@ -10,7 +12,6 @@ import java.util.WeakHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.entities.UltimateWitherSkullEntity;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
@@ -20,7 +21,6 @@ import dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import dev.arakiel.enigmaticlegacy.objects.Vector3;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketWitherParticles;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -42,15 +42,9 @@ import dev.arakiel.curiosfabric.api.SlotContext;
 public class EnigmaticItem extends ItemSpellstoneCurio implements ISpellstone , TooltipItem {
 	public static int spellstoneCooldown;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EnigmaticItem");
+	public static void onConfig(Common config) {
 
-		spellstoneCooldown = builder
-				.comment("Active ability cooldown for Heart of Creation. Measured in ticks. 20 ticks equal to 1 second.")
-				.getInt("Cooldown", 3);
-
-		builder.popPrefix();
+		spellstoneCooldown = config.EnigmaticItemCooldown;
 	}
 
 	public Map<Player, Boolean> flightMap = new WeakHashMap<>();

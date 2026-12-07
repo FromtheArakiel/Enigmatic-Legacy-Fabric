@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -10,14 +12,12 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ICreativeTabMember;
 import dev.arakiel.enigmaticlegacy.api.items.ICursed;
 import dev.arakiel.enigmaticlegacy.api.materials.EnigmaticMaterials;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseTool;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticTabs;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -39,35 +39,14 @@ public class EnderSlayer extends SwordItem implements ICursed, ICreativeTabMembe
 	public static Perhaps endDamageBonus;
 	public static Perhaps endKnockbackBonus;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EnderSlayer");
+	public static void onConfig(Common config) {
 
-		attackDamage = builder
-				.comment("Attack damage of The Ender Slayer, actual damage shown in tooltip will be is 4 + this_value.")
-				.max(32768)
-				.getInt("AttackDamage", 4);
-
-		attackSpeed = builder
-				.comment("Attack speed of The Ender Slayer.")
-				.minMax(32768)
-				.getDouble("AttackSpeed", -2.6);
-
-		endDamageBonus = builder
-				.comment("Attack damage bonus of The Ender Slayer against dwellers of The End.")
-				.getPerhaps("EndDamageBonus", 150);
-
-		endKnockbackBonus = builder
-				.comment("Knockback bonus of The Ender Slayer against dwellers of The End.")
-				.getPerhaps("EndKnockbackBonus", 600);
-
-		builder.popPrefix();
-
+		attackDamage = config.EnderSlayerAttackDamage;
+		attackSpeed = config.EnderSlayerAttackSpeed;
+		endDamageBonus = new Perhaps(config.EnderSlayerEndDamageBonus);
+		endKnockbackBonus = new Perhaps(config.EnderSlayerEndKnockbackBonus);
 		endDwellers.clear();
-		String[] list = builder.getStringList("EnderSlayerEndDwellers", builder.getCurrentCategory(), new String[0],
-				"List of entities that should be considered dwellers of The End by The Ender Slayer."
-						+ " Examples: minecraft:iron_golem, minecraft:zombified_piglin");
-
+		String[] list = config.EnderSlayerEndDwellers.toArray(String[]::new);
 		Arrays.stream(list).forEach(entry -> endDwellers.add(ResourceLocation.parse(entry)));
 	}
 

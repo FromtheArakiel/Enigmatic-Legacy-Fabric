@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.ArrayList;
@@ -8,11 +10,9 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketPortalParticles;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -42,16 +42,9 @@ import dev.arakiel.curiosfabric.api.SlotContext;
 public class MegaSponge extends ItemBaseCurio implements TooltipItem {
 	public static int radius;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("Megasponge");
+	public static void onConfig(Common config) {
 
-		radius = builder
-				.comment("Radius in which Exptrapolated Megaspong absorbs water. Default 4 equals to vanilla sponge")
-				.max(128)
-				.getInt("Radius", 4);
-
-		builder.popPrefix();
+		radius = config.MegaspongeRadius;
 	}
 
 	public MegaSponge() {

@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -10,14 +12,12 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticDamageTypes;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -49,44 +49,15 @@ public class VoidPearl extends ItemSpellstoneCurio implements ISpellstone , Tool
 	public static int witheringTime;
 	public static int witheringLevel;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("VoidPearl");
+	public static void onConfig(Common config) {
 
-		spellstoneCooldown = builder
-				.comment("Active ability cooldown for Pearl of the Void. Measured in ticks. 20 ticks equal to 1 second.")
-				.getInt("Cooldown", 0);
-
-		baseDarknessDamage = builder
-				.comment("Base damage dealt by Darkness every half a second, when it devours a creature in proximity of bearer of the pearl.")
-				.max(1000)
-				.getDouble("BaseDarknessDamage", 4.0);
-
-		regenerationDemodifier = builder
-				.comment("Modifier for slowing down player's regeneration when bearing the pearl. This includes natural regeneration, as well as artificial healing effects that work over time. The greater it is, the slower player will regenerate.")
-				.max(1000)
-				.getDouble("RegenerationModifier", 1.0);
-
-		shadowRange = builder
-				.comment("Range in which Pearl of the Void will force darkness to devour living creatures.")
-				.max(128)
-				.getDouble("ShadowRange", 16.0);
-
-		undeadProbability = builder
-				.comment("Chance for Pearl of the Void to prevent it's bearer death from receiving lethal amout of damage. Defined as percentage.")
-				.max(100)
-				.getPerhaps("UndeadChance", 35);
-
-		witheringTime = builder
-				.comment("Amout of ticks for which bearer of the pearl will apply Withering effect to entities they attack. 20 ticks equals to 1 second.")
-				.getInt("WitheringTime", 100);
-
-		witheringLevel = builder
-				.comment("Level of Withering that bearer of the pearl will apply to entitities they attack.")
-				.max(3)
-				.getInt("WitheringLevel", 2);
-
-		builder.popPrefix();
+		spellstoneCooldown = config.VoidPearlCooldown;
+		baseDarknessDamage = config.VoidPearlBaseDarknessDamage;
+		regenerationDemodifier = config.VoidPearlRegenerationModifier;
+		shadowRange = config.VoidPearlShadowRange;
+		undeadProbability = new Perhaps(config.VoidPearlUndeadChance);
+		witheringTime = config.VoidPearlWitheringTime;
+		witheringLevel = config.VoidPearlWitheringLevel;
 	}
 
 	public List<ResourceKey<DamageType>> healList = new ArrayList<>();

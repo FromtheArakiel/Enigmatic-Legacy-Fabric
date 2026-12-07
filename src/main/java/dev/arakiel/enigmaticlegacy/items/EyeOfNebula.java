@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.client.ClientBridge;
@@ -11,7 +13,6 @@ import java.util.function.Supplier;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
@@ -21,7 +22,6 @@ import dev.arakiel.enigmaticlegacy.objects.Vector3;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketPlayerSetlook;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketPortalParticles;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketRecallParticles;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -47,45 +47,15 @@ public class EyeOfNebula extends ItemSpellstoneCurio implements ISpellstone , To
 	public static Perhaps magicBoost;
 	public static Perhaps attackEmpower;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EyeOfNebula");
+	public static void onConfig(Common config) {
 
-		spellstoneCooldown = builder
-				.comment("Active ability cooldown for Eye of the Nebula. Measured in ticks. 20 ticks equal to 1 second.")
-				.getInt("Cooldown", 60);
-
-		dodgeProbability = builder
-				.comment("Probability for Eye of the Nebula to teleport it's bearer from any attack without receiving any damage. Defined as percentage.")
-				.max(100)
-				.getPerhaps("DodgeChance", 15);
-
-		dodgeRange = builder
-				.comment("Range in which Eye of the Nebula searches for a position to teleport it's bearer to when dodging the attack.")
-				.min(1)
-				.max(128)
-				.getDouble("DodgeRange", 16);
-
-		phaseRange = builder
-				.comment("Range in which Eye of the Nebula can reach an entity when using it's active ability.")
-				.min(1)
-				.max(128)
-				.getDouble("PhaseRange", 32);
-
-		magicResistance = builder
-				.comment("Magic Damage resistance provided by Eye of the Nebula. Defined as percentage.")
-				.max(100)
-				.getPerhaps("MagicResistance", 65);
-
-		magicBoost = builder
-				.comment("Magic Damage boost provided by Eye of the Nebula. Defined as percentage.")
-				.getPerhaps("MagicBoost", 40);
-
-		attackEmpower = builder
-				.comment("Attack damage increase for next attack after using active ability. Defined as percentage.")
-				.getPerhaps("AttackEmpower", 150);
-
-		builder.popPrefix();
+		spellstoneCooldown = config.EyeOfNebulaCooldown;
+		dodgeProbability = new Perhaps(config.EyeOfNebulaDodgeChance);
+		dodgeRange = config.EyeOfNebulaDodgeRange;
+		phaseRange = config.EyeOfNebulaPhaseRange;
+		magicResistance = new Perhaps(config.EyeOfNebulaMagicResistance);
+		magicBoost = new Perhaps(config.EyeOfNebulaMagicBoost);
+		attackEmpower = new Perhaps(config.EyeOfNebulaAttackEmpower);
 	}
 
 	public EyeOfNebula() {

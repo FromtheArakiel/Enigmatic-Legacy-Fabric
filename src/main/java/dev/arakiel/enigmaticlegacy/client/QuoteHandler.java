@@ -19,7 +19,7 @@ import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent.PlayerTickEvent;
+import dev.arakiel.gemini.event.entity.player.PlayerTickEvent;
 import dev.arakiel.gemini.event.SubscribeEvent;
 
 public class QuoteHandler {
@@ -48,7 +48,7 @@ public class QuoteHandler {
 
 	@SubscribeEvent
 	public void onPlayerTick(PlayerTickEvent event) {
-		if (event.player == Minecraft.getInstance().player) {
+		if (event.getPlayer() == Minecraft.getInstance().player) {
 			if (this.delayTicks > 0 && !(Minecraft.getInstance().screen instanceof LevelLoadingScreen)
 					&& !(Minecraft.getInstance().screen instanceof ReceivingLevelScreen)) {
 				this.delayTicks--;

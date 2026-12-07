@@ -13,7 +13,8 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.handlers.EnigmaticEventHandler;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
@@ -21,7 +22,6 @@ import dev.arakiel.enigmaticlegacy.helpers.ExperienceHelper;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
@@ -54,36 +54,15 @@ public class OceanStone extends ItemSpellstoneCurio implements ISpellstone , Too
 	public static double xpCostModifier;
 	public static boolean preventOxygenBarRender;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("OceanStone");
-		if (!builder.isClient()) {
-			spellstoneCooldown = builder
-					.comment("Active ability cooldown for Will of the Ocean. Measured in ticks. 20 ticks equal to 1 second.")
-					.getInt("Cooldown", 600);
+        public static void onConfig(Common config) {
+                spellstoneCooldown = config.OceanStoneCooldown;
+                swimminSpeedBoost = new Perhaps(config.OceanStoneSwimBoost);
+                underwaterCreaturesResistance = new Perhaps(config.OceanStoneUnderwaterCreaturesResistance);
+                xpCostModifier = config.OceanStoneXPCostModifier;
+        }
 
-			swimminSpeedBoost = builder
-					.comment("Swimming speed boost provided by Will of the Ocean. Defined as percentage.")
-					.max(1000)
-					.getPerhaps("SwimBoost", 200);
-
-			underwaterCreaturesResistance = builder
-					.comment("Damage resistance against underwater creatures provided by Will of the Ocean. Defined as percentage.")
-					.max(100)
-					.getPerhaps("UnderwaterCreaturesResistance", 40);
-
-			xpCostModifier = builder
-					.comment("Multiplier for experience consumption by active ability of Will of the Ocean.")
-					.max(1000)
-					.getDouble("XPCostModifier", 1.0);
-		} else {
-			builder.popPrefix();
-
-			preventOxygenBarRender = builder
-					.comment("Whether or not oxygen bar should pe prevented from rendering if Will of the Ocean or Pearl of the Void is equipped.")
-					.getBoolean("SuppressUnneccessaryOxygenRender", true);
-		}
-		builder.popPrefix();
+        public static void onClientConfig(Client config) {
+                preventOxygenBarRender = config.SuppressUnneccessaryOxygenRender;
 	}
 
 	public final int xpCostBase = 150;

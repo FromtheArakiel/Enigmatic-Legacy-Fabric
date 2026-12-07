@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import dev.arakiel.enigmaticlegacy.api.network.EnigmaticNetwork;
@@ -8,12 +10,10 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -31,21 +31,10 @@ public class SuperMagnetRing extends MagnetRing implements TooltipItem {
 	public static int range;
 	public static boolean soundEnabled;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("SuperMagnetRing");
+	public static void onConfig(Common config) {
 
-		range = builder
-				.comment("The radius in which Dislocation Ring will collect items.")
-				.min(1)
-				.max(256)
-				.getInt("Range", 16);
-
-		soundEnabled = builder
-				.comment("Whether or not Dislocation Ring should play sound effect when teleporting items to player.")
-				.getBoolean("Sound", false);
-
-		builder.popPrefix();
+		range = config.SuperMagnetRingRange;
+		soundEnabled = config.SuperMagnetRingSound;
 	}
 
 	public SuperMagnetRing() {

@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import net.minecraft.world.entity.player.Player;
@@ -11,13 +13,11 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ICreativeTabMember;
 import dev.arakiel.enigmaticlegacy.api.materials.EnigmaticMaterials;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseTool;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticTabs;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -33,21 +33,10 @@ public class ForbiddenAxe extends SwordItem implements ICreativeTabMember , Tool
 	public static Perhaps beheadingBase;
 	public static Perhaps beheadingBonus;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("ForbiddenAxe");
+	public static void onConfig(Common config) {
 
-		beheadingBase = builder
-				.comment("Default chance to behead an enemy with Axe of Executioner. Defined as percentage.")
-				.max(100)
-				.getPerhaps("BeheadingBase", 10);
-
-		beheadingBonus = builder
-				.comment("Bonus percantage to beheading chance from each Looting level applied to Axe of Executioner.")
-				.max(100)
-				.getPerhaps("BeheadingBonus", 5);
-
-		builder.popPrefix();
+		beheadingBase = new Perhaps(config.ForbiddenAxeBeheadingBase);
+		beheadingBonus = new Perhaps(config.ForbiddenAxeBeheadingBonus);
 	}
 
 	public ForbiddenAxe() {

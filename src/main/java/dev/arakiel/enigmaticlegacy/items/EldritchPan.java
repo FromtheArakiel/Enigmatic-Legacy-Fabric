@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import net.minecraft.core.Holder;
 import dev.arakiel.enigmaticlegacy.helpers.ItemNBTHelper;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -7,7 +9,6 @@ import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.*;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ICreativeTabMember;
 import dev.arakiel.enigmaticlegacy.api.items.ICursed;
 import dev.arakiel.enigmaticlegacy.api.items.ITaintable;
@@ -19,7 +20,6 @@ import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseTool;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticSounds;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticTabs;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.*;
 
 import net.minecraft.ChatFormatting;
@@ -71,43 +71,16 @@ public class EldritchPan extends TieredItem implements ICursed, ICreativeTabMemb
 	public static double uniqueArmorGain;
     public static int uniqueGainLimit;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EldritchPan");
+	public static void onConfig(Common config) {
 
-		attackDamage = builder
-				.comment("The base attack damage of The Voracious Pan.")
-				.max(32768).getDouble("AttackDamage", 31);
-
-		attackSpeed = builder
-				.comment("The base attack speed of The Voracious Pan.")
-				.minMax(32768).getDouble("AttackSpeed", -3.2);
-
-		armorValue = builder
-				.comment("The base armor value of The Voracious Pan.")
-				.max(32768).getDouble("ArmorValue", 4);
-
-		lifeSteal = builder
-				.comment("Base Lifesteal fraction of The Voracious Pan.")
-				.max(32768).getDouble("LifeSteal", 0.15);
-
-		hungerSteal = builder
-				.comment("Base Hungersteal value of The Voracious Pan.")
-				.max(32768).getDouble("HungerSteal", 2);
-
-		uniqueDamageGain = builder
-				.comment("Base damage gain from unique mob kills for The Voracious Pan.")
-				.max(32768).getDouble("UniqueDamageGain", 0.5);
-
-		uniqueArmorGain = builder
-				.comment("Base armor gain from unique mob kills for The Voracious Pan.")
-				.max(32768).getDouble("UniqueArmorGain", 0.5);
-
-		uniqueGainLimit = builder
-				.comment("How many unique mob kills will count towards increasing the stats of The Voracious Pan.")
-				.max(32768).getInt("UniqueGainLimit", 100);
-
-		builder.popPrefix();
+		attackDamage = config.EldritchPanAttackDamage;
+		attackSpeed = config.EldritchPanAttackSpeed;
+		armorValue = config.EldritchPanArmorValue;
+		lifeSteal = config.EldritchPanLifeSteal;
+		hungerSteal = config.EldritchPanHungerSteal;
+		uniqueDamageGain = config.EldritchPanUniqueDamageGain;
+		uniqueArmorGain = config.EldritchPanUniqueArmorGain;
+		uniqueGainLimit = config.EldritchPanUniqueGainLimit;
 	}
 
 	public EldritchPan() {
@@ -178,7 +151,8 @@ public class EldritchPan extends TieredItem implements ICursed, ICreativeTabMemb
 			String damageGain = "+" + this.toString(uniqueDamageGain);
 			String armorGain = "+" + this.toString(uniqueArmorGain);
 
-			boolean noHunger = SuperpositionHandler.cannotHunger((EnigmaticLegacy.PROXY.getClientPlayer()));
+			boolean noHunger = SuperpositionHandler.cannotHunger(
+					dev.arakiel.enigmaticlegacy.api.client.ClientBridge.getClientPlayer());
 
 			ItemLoreHelper.addLocalizedString(tooltip, "tooltip.enigmaticlegacy.eldritchPan1");
 			ItemLoreHelper.addLocalizedString(tooltip, "tooltip.enigmaticlegacy.eldritchPan2");

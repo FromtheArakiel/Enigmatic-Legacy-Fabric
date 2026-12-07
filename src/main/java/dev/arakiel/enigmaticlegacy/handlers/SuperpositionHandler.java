@@ -9,7 +9,6 @@ import dev.arakiel.enigmaticlegacy.helpers.EntityNBTHelper;
 import dev.arakiel.enigmaticlegacy.helpers.EnigmaticEnchantmentHelper;
 import java.io.File;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,7 +45,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
 import dev.arakiel.enigmaticlegacy.api.capabilities.IPlaytimeCounter;
 import dev.arakiel.enigmaticlegacy.api.generic.ConfigurableItem;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.api.quack.IProperShieldUser;
 import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigHandler;
@@ -62,7 +60,6 @@ import dev.arakiel.enigmaticlegacy.packets.clients.PacketUpdateCompass;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticEffects;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticEnchantments;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.base.Objects;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
@@ -1150,15 +1147,15 @@ public class SuperpositionHandler {
 	}
 
 	public static ServerLevel getOverworld() {
-		return SuperpositionHandler.getWorld(EnigmaticLegacy.PROXY.getOverworldKey());
+		return SuperpositionHandler.getWorld(Level.OVERWORLD);
 	}
 
 	public static ServerLevel getNether() {
-		return SuperpositionHandler.getWorld(EnigmaticLegacy.PROXY.getNetherKey());
+		return SuperpositionHandler.getWorld(Level.NETHER);
 	}
 
 	public static ServerLevel getEnd() {
-		return SuperpositionHandler.getWorld(EnigmaticLegacy.PROXY.getEndKey());
+		return SuperpositionHandler.getWorld(Level.END);
 	}
 
 	public static void sendToDimension(ServerPlayer player, ResourceKey<Level> dimension) {
@@ -1482,38 +1479,16 @@ public class SuperpositionHandler {
 		}
 	}
 
-	public static void dispatchWrapperToHolders(String modid, EnigmaticConfig.Builder wrapper) {
-		for (Class<?> retainerClass : dev.arakiel.enigmaticlegacy.config.ConfigHolders.SUBSCRIBE_CONFIG) {
-			for (Method candidate : retainerClass.getDeclaredMethods()) {
-				SubscribeConfig annotation = candidate.getAnnotation(SubscribeConfig.class);
-
-				if (annotation == null)
-					continue;
-
-				try {
-					if (!wrapper.isClient()
-							|| annotation.receiveClient()) {
-						candidate.invoke(null, wrapper);
-					}
-				} catch (Exception ex) {
-					ex.printStackTrace();
-				}
-			}
-		}
-	}
-
-	public static Multimap<String, Field> retainAccessibilityGeneratorMap(String modid) {
+        public static Multimap<String, Field> accessibilityGeneratorMap() {
 		final Multimap<String, Field> accessibilityGeneratorMap = HashMultimap.create();
 
-		for (Class<?> retainerClass : dev.arakiel.enigmaticlegacy.config.ConfigHolders.CONFIGURABLE_ITEMS) {
-			for (Field field : retainerClass.getDeclaredFields()) {
-				ConfigurableItem annotation = field.getAnnotation(ConfigurableItem.class);
+                for (Field field : dev.arakiel.enigmaticlegacy.registries.EnigmaticItems.class.getDeclaredFields()) {
+                        ConfigurableItem annotation = field.getAnnotation(ConfigurableItem.class);
 
-				if (annotation == null || annotation.value().isEmpty())
-					continue;
+                        if (annotation == null || annotation.value().isEmpty())
+                                continue;
 
-				accessibilityGeneratorMap.put(annotation.value(), field);
-			}
+                        accessibilityGeneratorMap.put(annotation.value(), field);
 		}
 
 		return accessibilityGeneratorMap;
@@ -1909,9 +1884,7 @@ public class SuperpositionHandler {
 	public static Optional<MinecraftServer> getSingleplayerServer() {
 		MinecraftServer server = EnigmaticServer.get();
 
-		if (server != null && server.isSingleplayer() &&
-				Objects.equal(server.getSingleplayerProfile().getName(),
-						EnigmaticLegacy.PROXY.getClientUsername()))
+				if (server != null && server.isSingleplayer())
 			return Optional.of(server);
 		else
 			return Optional.empty();

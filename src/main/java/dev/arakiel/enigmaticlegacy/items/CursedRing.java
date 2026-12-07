@@ -16,13 +16,13 @@ import java.util.UUID;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 import dev.arakiel.enigmaticlegacy.triggers.CursedRingEquippedTrigger;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 
@@ -81,124 +81,35 @@ public class CursedRing extends ItemBaseCurio implements TooltipItem {
 
 	public static double superCursedTime;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		String prevCategory = builder.getCurrentCategory();
-		builder.popCategory();
+        public static void onConfig(Common config) {
+                painMultiplier = new Perhaps(config.CursedRingPainModifier);
+                monsterDamageDebuff = new Perhaps(config.CursedRingMonsterDamageDebuff);
+                armorDebuff = new Perhaps(config.CursedRingArmorDebuff);
+                experienceBonus = new Perhaps(config.CursedRingExperienceBonus);
+                fortuneBonus = config.CursedRingFortuneBonus;
+                lootingBonus = config.CursedRingLootingBonus;
+                enchantingBonus = config.CursedRingEnchantingBonus;
+                enableSpecialDrops = config.CursedRingEnableSpecialDrops;
+                ultraHardcore = config.CursedRingUltraHardcore;
+                autoEquip = config.CursedRingAutoEquip;
+                disableInsomnia = config.CursedRingdisableInsomnia;
+                knockbackDebuff = new Perhaps(config.CursedRingKnockbackDebuff);
+                neutralAngerRange = config.CursedRingNeutralAngerRange;
+                neutralXRayRange = config.CursedRingNeutralXRayRange;
+                endermenRandomportFrequency = config.CursedRingEndermenRandomportFrequency;
+                endermenRandomportRange = config.CursedRingEndermenRandomportRange;
+                superCursedTime = config.CursedRingSuperCursedTime;
+                saveTheBees = config.CursedRingDontTouchMyBees;
+                neutralAngerBlacklist.clear();
+                neutralAngerBlacklist.add(ResourceLocation.fromNamespaceAndPath("the_bumblezone", "bee_queen"));
+                config.CursedRingNeutralAngerBlacklist.stream()
+                                .map(ResourceLocation::parse)
+                                .forEach(neutralAngerBlacklist::add);
+        }
 
-		builder.pushCategory("The Seven Curses", "Config options directly affecting Ring of the Seven Curses");
-		builder.pushPrefix("CursedRing");
-
-		if (builder.isClient()) {
-			enableLore = builder
-					.comment("Set to false to disable displaying lore on Ring of the Seven Curses. Useful if you are a modpack"
-							+ " developer wanting to have your own.")
-					.getBoolean("DisplayLore", true);
-			concealAbilities = builder
-					.comment("If true, tooltip of Ring of the Seven Curses cannot be read before it is equipped. Fun way to"
-							+ " teach players that not every mystery is worth investigating.")
-					.getBoolean("ConcealAbilities", false);
-		} else {
-			painMultiplier = builder
-					.comment("Defines how much damage bearers of the ring receive from any source. Measured as percentage.")
-					.getPerhaps("PainModifier", 200);
-
-			monsterDamageDebuff = builder
-					.comment("How much damage monsters receive from bearers of the ring will be decreased, in percents.")
-					.getPerhaps("MonsterDamageDebuff", 50);
-
-			armorDebuff = builder
-					.comment("How much less effective armor will be for those who bear the ring. Measured as percetage.")
-					.max(100)
-					.getPerhaps("ArmorDebuff", 30);
-
-			experienceBonus = builder
-					.comment("How much experience will drop from mobs to bearers of the ring, measured in percents.")
-					.getPerhaps("ExperienceBonus", 400);
-
-			fortuneBonus = builder
-					.comment("How many bonus Fortune levels ring provides")
-					.getInt("FortuneBonus", 1);
-
-			lootingBonus = builder
-					.comment("How many bonus Looting levels ring provides")
-					.getInt("LootingBonus", 1);
-
-			enchantingBonus = builder
-					.comment("How much additional Enchanting Power ring provides in Enchanting Table.")
-					.getInt("EnchantingBonus", 10);
-
-			enableSpecialDrops = builder
-					.comment("Set to false to disable ALL special drops that can be obtained from vanilla mobs when "
-							+ "bearing Ring of the Seven Curses.")
-					.getBoolean("EnableSpecialDrops", true);
-
-			ultraHardcore = builder
-					.comment("If true, Ring of the Seven Curses will be equipped into player's ring slot right away when "
-							+ "entering a new world, instead of just being added to their inventory.")
-					.getBoolean("UltraHardcore", false);
-
-			autoEquip = builder
-					.comment("If true, Ring of the Seven Curses will be equipped into player's ring slot right away when "
-							+ "it enters their inventory. This is different from ultra hardcore option as the way through "
-							+ "which ring ends up in player's inventory does not matter.")
-					.getBoolean("AutoEquip", false);
-
-			disableInsomnia = builder
-					.comment("Set to true to prevent curse of insomnia from actually doing anything.")
-					.getBoolean("disableInsomnia", false);
-
-			knockbackDebuff = builder
-					.comment("How much knockback bearers of the ring take, measured in percents.")
-					.getPerhaps("KnockbackDebuff", 200);
-
-			neutralAngerRange = builder
-					.comment("Range in which neutral creatures are angered against bearers of the ring.")
-					.min(4)
-					.getDouble("NeutralAngerRange", 24);
-
-			neutralXRayRange = builder
-					.comment("Range in which neutral creatures can see and target bearers of the ring even if they can't directly see them.")
-					.getDouble("NeutralXRayRange", 4);
-
-			endermenRandomportFrequency = builder
-					.comment("Allows to adjust how frequently Endermen will try to randomly teleport to player bearing the ring, even "
-							+ "if they can't see the player and are not angered yet. Lower value = less probability of this happening.")
-					.min(0.01)
-					.getDouble("EndermenRandomportFrequency", 1);
-
-			endermenRandomportRange = builder
-					.comment("Range in which Endermen can try to randomly teleport to bearers of the ring.")
-					.min(8)
-					.getDouble("EndermenRandomportRange", 32);
-
-			superCursedTime = builder
-					.comment("A fraction of time the player should bear the Seven Curses to use Abyssal Artifacts.")
-					.getDouble("SuperCursedTime", 0.995);
-
-			builder.popCategory();
-			builder.pushCategory("Save the Bees", "This category exists solely because of Jusey1z who really wanted to protect his bees."
-					+ System.lineSeparator() + "Btw Jusey, when I said 'very cute though', I meant you. Bees are cute either of course.");
-
-			saveTheBees = builder
-					.comment("If true, bees will never affected by the Second Curse of Ring of the Seven Curses.")
-					.getBoolean("DontTouchMyBees", false);
-
-			// Ugly but gets the job done
-			neutralAngerBlacklist.clear();
-
-			// See https://github.com/Aizistral-Studios/Enigmatic-Legacy/pull/412
-			neutralAngerBlacklist.add(ResourceLocation.fromNamespaceAndPath("the_bumblezone", "bee_queen"));
-
-			String[] blacklist = builder.getStringList("CursedRingNeutralAngerBlacklist", "The Seven Curses", new String[0], "List of entities that should never be affected"
-					+ " by the Second Curse of Ring of the Seven Curses. Examples: minecraft:iron_golem, minecraft:zombified_piglin. Changing this option required game restart to take effect.");
-
-			Arrays.stream(blacklist).forEach(entry -> neutralAngerBlacklist.add(ResourceLocation.parse(entry)));
-		}
-
-		builder.popCategory();
-		builder.popPrefix();
-		builder.pushCategory(prevCategory);
+        public static void onClientConfig(Client config) {
+                enableLore = config.CursedRingDisplayLore;
+                concealAbilities = config.CursedRingConcealAbilities;
 	}
 
 	public CursedRing() {

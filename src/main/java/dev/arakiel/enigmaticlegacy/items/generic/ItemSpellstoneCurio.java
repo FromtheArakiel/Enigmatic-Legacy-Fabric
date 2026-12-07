@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items.generic;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,10 +10,8 @@ import java.util.function.Supplier;
 
 import org.jetbrains.annotations.Nullable;
 
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -24,13 +24,9 @@ public abstract class ItemSpellstoneCurio extends ItemBaseCurio implements ISpel
 	public static boolean multiequip;
 	public static Predicate<Player> reducedCooldowns = SuperpositionHandler::hasArchitectsFavor;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("Spellstones");
+	public static void onConfig(Common config) {
 
-		multiequip = builder.comment("Whether or not it should be allowed to equip multiple spellstones if they are different items," + " granted player somehow gets more than one spellstone slot.").getBoolean("Multiequip", false);
-
-		builder.popPrefix();
+		multiequip = config.SpellstonesMultiequip;
 	}
 
 	public List<ResourceKey<DamageType>> immunityList = new ArrayList<>();

@@ -36,6 +36,7 @@ import dev.arakiel.enigmaticlegacy.api.items.ICursed;
 import dev.arakiel.enigmaticlegacy.api.quack.IAbyssalHeartBearer;
 import dev.arakiel.enigmaticlegacy.api.quack.IProperShieldUser;
 import dev.arakiel.enigmaticlegacy.quotes.Quote;
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigHandler;
 import dev.arakiel.enigmaticlegacy.effects.MoltenHeartEffect;
 import dev.arakiel.enigmaticlegacy.entities.PermanentItemEntity;
@@ -47,7 +48,6 @@ import dev.arakiel.enigmaticlegacy.helpers.PotionHelper;
 import dev.arakiel.enigmaticlegacy.items.EnigmaticAmulet.AmuletColor;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import dev.arakiel.enigmaticlegacy.mixin.AccessorAbstractArrowEntity;
-import dev.arakiel.enigmaticlegacy.mixin.AccessorAdvancementCommands;
 import dev.arakiel.enigmaticlegacy.objects.CooldownMap;
 import dev.arakiel.enigmaticlegacy.objects.DimensionalPosition;
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
@@ -79,10 +79,10 @@ import dev.arakiel.enigmaticlegacy.registries.EnigmaticSounds;
 import dev.arakiel.enigmaticlegacy.triggers.BeheadingTrigger;
 import dev.arakiel.enigmaticlegacy.triggers.ForbiddenFruitTrigger;
 import dev.arakiel.enigmaticlegacy.triggers.RevelationTomeBurntTrigger;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import com.mojang.brigadier.Command;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -205,40 +205,37 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import dev.arakiel.enigmaticlegacy.api.events.AnvilUpdateEvent;
 import dev.arakiel.enigmaticlegacy.api.events.LootTableLoadEvent;
-import dev.arakiel.enigmaticlegacy.api.events.RegisterCommandsEvent;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent.Phase;
-import dev.arakiel.enigmaticlegacy.api.events.EnchantmentLevelSetEvent;
-import dev.arakiel.enigmaticlegacy.api.events.EntityJoinLevelEvent;
+import dev.arakiel.gemini.event.enchant.EnchantmentLevelSetEvent;
+import dev.arakiel.gemini.event.level.EntityJoinLevelEvent;
 import dev.arakiel.enigmaticlegacy.api.events.EntityTeleportEvent;
-import dev.arakiel.enigmaticlegacy.api.events.ProjectileImpactEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingAttackEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingChangeTargetEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingDamageEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingDeathEvent;
+import dev.arakiel.gemini.event.entity.ProjectileImpactEvent;
+import dev.arakiel.gemini.event.entity.living.LivingAttackEvent;
+import dev.arakiel.gemini.event.entity.living.LivingChangeTargetEvent;
+import dev.arakiel.gemini.event.entity.living.LivingDamageEvent;
+import dev.arakiel.gemini.event.entity.living.LivingDeathEvent;
 import dev.arakiel.enigmaticlegacy.api.events.LivingDropsEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingEntityUseItemEvent;
 import dev.arakiel.enigmaticlegacy.api.events.LivingTickEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingExperienceDropEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingGetProjectileEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingHealEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingHurtEvent;
+import dev.arakiel.gemini.event.entity.living.LivingExperienceDropEvent;
+import dev.arakiel.gemini.event.entity.living.LivingGetProjectileEvent;
+import dev.arakiel.gemini.event.entity.living.LivingHealEvent;
+import dev.arakiel.gemini.event.entity.living.LivingHurtEvent;
 import dev.arakiel.enigmaticlegacy.api.events.LivingKnockBackEvent;
 import dev.arakiel.enigmaticlegacy.api.events.LootingLevelEvent;
-import dev.arakiel.enigmaticlegacy.api.events.MobEffectEvent;
-import dev.arakiel.enigmaticlegacy.api.events.MobSpawnEvent;
-import dev.arakiel.enigmaticlegacy.api.events.AdvancementEvent;
-import dev.arakiel.enigmaticlegacy.api.events.AttackEntityEvent;
+import dev.arakiel.gemini.event.effect.MobEffectApplicableEvent;
+import dev.arakiel.gemini.event.spawn.FinalizeSpawnEvent;
+import dev.arakiel.gemini.event.entity.player.AdvancementEarnEvent;
+import dev.arakiel.gemini.event.entity.player.PlayerAttackEntityEvent;
 import dev.arakiel.enigmaticlegacy.api.events.PlayerEvent;
-import dev.arakiel.enigmaticlegacy.api.events.PlayerEvent.PlayerChangedDimensionEvent;
-import dev.arakiel.enigmaticlegacy.api.events.PlayerEvent.PlayerLoggedInEvent;
+import dev.arakiel.gemini.event.entity.player.PlayerChangedDimensionEvent;
 import dev.arakiel.enigmaticlegacy.api.events.PlayerEvent.PlayerRespawnEvent;
-import dev.arakiel.enigmaticlegacy.api.events.PlayerInteractEvent;
-import dev.arakiel.enigmaticlegacy.api.events.FurnaceFuelBurnTimeEvent;
-import dev.arakiel.enigmaticlegacy.api.events.ServerStartedEvent;
+import dev.arakiel.gemini.event.entity.player.PlayerCloneEvent;
+import dev.arakiel.enigmaticlegacy.api.events.PlayerEvent.ItemCraftedEvent;
+import dev.arakiel.gemini.event.block.FurnaceFuelBurnTimeEvent;
 import dev.arakiel.gemini.event.EventResult;
 import dev.arakiel.gemini.event.EventPriority;
 import dev.arakiel.gemini.event.SubscribeEvent;
+import dev.arakiel.gemini.event.command.RegisterCommandsEvent;
+import dev.arakiel.gemini.event.server.PlayerLoggedInEvent;
 import dev.arakiel.gemini.util.GeminiItems;
 import dev.arakiel.enigmaticlegacy.api.network.EnigmaticNetwork;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -282,28 +279,31 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent
 	public void onGetProjectile(LivingGetProjectileEvent event) {
-		ItemStack weapon = event.getProjectileWeaponItemStack();
+                ItemStack weapon = event.getWeapon();
 
 		if (weapon.getItem() instanceof CrossbowItem && EnigmaticEnchantmentHelper.getLevel(weapon, EnigmaticEnchantments.CEASELESS) > 0) {
-			ItemStack arrows = event.getProjectileItemStack();
+                        ItemStack arrows = event.getProjectile();
 
 			if (arrows.isEmpty() && EnigmaticEnchantmentHelper.allowNoArrow) {
-				event.setProjectileItemStack(new ItemStack(Items.ARROW, 64));
+                                event.setProjectile(new ItemStack(Items.ARROW, 64));
 			} else if (arrows.getItem() instanceof ArrowItem) {
 				ItemStack arrowsCopy = arrows.copy();
 				arrowsCopy.setCount(64);
-				event.setProjectileItemStack(arrowsCopy);
+                                event.setProjectile(arrowsCopy);
 			}
 		}
 	}
 
-	@SubscribeEvent
-	public void onCommandRegistry(RegisterCommandsEvent event) {
+        @SubscribeEvent
+        public void onCommandRegistry(RegisterCommandsEvent event) {
+                registerCommands(event.getDispatcher());
+        }
+
+        private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("enigmaticlegacy");
 
 		root.then(Commands.literal("haveadv").requires(source -> source.hasPermission(2))
 				.then(Commands.argument("advancement", ResourceLocationArgument.id())
-				.suggests(AccessorAdvancementCommands.getAdvancementSuggestions())
 				.executes(source -> {
 					ServerPlayer player = source.getSource().getPlayerOrException();
 					net.minecraft.advancements.AdvancementHolder adv = ResourceLocationArgument.getAdvancement(source, "advancement");
@@ -330,7 +330,7 @@ public class EnigmaticEventHandler {
 				.then(curseTimeOperation("sub", CurseTimeOperation.SUBTRACT))
 				.then(curseTimeOperation("set", CurseTimeOperation.SET)));
 
-		event.getDispatcher().register(root);
+                dispatcher.register(root);
 	}
 
 	private static LiteralArgumentBuilder<CommandSourceStack> curseTimeOperation(
@@ -411,10 +411,10 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent
-	public void onApplyPotion(MobEffectEvent.Applicable event) {
+        public void onApplyPotion(MobEffectApplicableEvent event) {
 		if (event.getEntity() instanceof Player) {
 			Player player = (Player) event.getEntity();
-			MobEffectInstance effect = event.getEffectInstance();
+                        MobEffectInstance effect = event.getEffect();
 
 			if (isApplyingNightVision)
 				return;
@@ -433,10 +433,6 @@ public class EnigmaticEventHandler {
 		}
 	}
 
-	@SubscribeEvent
-	public void serverStarted(ServerStartedEvent event) {
-		// NO-OP
-	}
 	@SubscribeEvent(receiveCanceled = true)
 	public void onEnchantmentLevelSet(EnchantmentLevelSetEvent event) {
 		BlockPos where = event.getPos();
@@ -459,9 +455,9 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(receiveCanceled = true)
 	public void onItemBurnt(FurnaceFuelBurnTimeEvent event) {
-		if (event.getItemStack() != null && event.getItemStack().getItem() instanceof RevelationTome) {
-			if (EnigmaticServer.get() != null && ItemNBTHelper.verifyExistance(event.getItemStack(), RevelationTome.lastHolderTag)) {
-				ServerPlayer player = EnigmaticServer.get().getPlayerList().getPlayer(ItemNBTHelper.getUUID(event.getItemStack(), RevelationTome.lastHolderTag, Mth.createInsecureUUID()));
+                if (event.getFuel() != null && event.getFuel().getItem() instanceof RevelationTome) {
+                        if (EnigmaticServer.get() != null && ItemNBTHelper.verifyExistance(event.getFuel(), RevelationTome.lastHolderTag)) {
+                                ServerPlayer player = EnigmaticServer.get().getPlayerList().getPlayer(ItemNBTHelper.getUUID(event.getFuel(), RevelationTome.lastHolderTag, Mth.createInsecureUUID()));
 
 				if (player != null) {
 					RevelationTomeBurntTrigger.INSTANCE.trigger(player);
@@ -540,7 +536,7 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent
-	public void onLivingKnockback(LivingKnockBackEvent event) {
+        public void onLivingKnockback(LivingKnockBackEvent event) {
 		if (KNOCKBACK_THAT_BASTARD.containsKey(event.getEntity())) {
 			float knockbackPower = KNOCKBACK_THAT_BASTARD.get(event.getEntity());
 			event.setStrength(event.getStrength() * knockbackPower);
@@ -553,15 +549,14 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent
-	public void onEntitySpawn(MobSpawnEvent.FinalizeSpawn event) {
+        public void onEntitySpawn(FinalizeSpawnEvent event) {
 		if (event.getSpawnType() == MobSpawnType.NATURAL) {
-			LivingEntity entity = event.getEntity();
+                        LivingEntity entity = event.getMob();
 
 			if (entity instanceof Piglin || entity instanceof ZombifiedPiglin || entity instanceof IronGolem
 					|| entity instanceof EnderMan) {
 				if (DESOLATION_BOXES.values().stream().anyMatch(entity.getBoundingBox()::intersects)) {
-					event.setSpawnCancelled(true);
-					event.setCanceled(true);
+                                event.setCanceled(true);
 				}
 			}
 		}
@@ -578,12 +573,12 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent
 	public void onPlayerTravel(PlayerChangedDimensionEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
+                if (event.getPlayer() instanceof ServerPlayer player) {
 			LAST_SOUL_COMPASS_UPDATE.remove(player);
 
-			if (event.getEntity().level().dimension() == Level.NETHER) {
+                        if (player.level().dimension() == Level.NETHER) {
 				Quote.SULFUR_AIR.playOnceIfUnlocked(player, 240);
-			} else if (event.getEntity().level().dimension() == Level.END) {
+                        } else if (player.level().dimension() == Level.END) {
 				Quote.TORTURED_ROCKS.playOnceIfUnlocked(player, 240);
 			}
 		}
@@ -671,11 +666,11 @@ public class EnigmaticEventHandler {
 					syncPlayTime(player);
 				}
 			} else {
-				if (scheduledCubeRevive > 0 && PROXY.isClientLevelReady()) {
+				if (scheduledCubeRevive > 0 && ClientRuntime.INSTANCE.isClientLevelReady()) {
 					scheduledCubeRevive--;
 
 					if (scheduledCubeRevive == 0) {
-						PROXY.displayReviveAnimation(player.getId(), 1);
+						ClientRuntime.INSTANCE.displayReviveAnimation(player.getId(), 1);
 						scheduledCubeRevive = -1;
 					}
 				}
@@ -859,8 +854,8 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void onProbableDeath(LivingDeathEvent event) {
-		if (event.getEntity() instanceof ServerPlayer) {
-			ServerPlayer player = (ServerPlayer) event.getEntity();
+		if (event.getLivingEntity() instanceof ServerPlayer) {
+			ServerPlayer player = (ServerPlayer) event.getLivingEntity();
 
 			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.CURSED_RING)) {
 				POSTMORTAL_POSESSIONS.put(player, EnigmaticItems.CURSED_RING);
@@ -870,8 +865,8 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
 	public void onConfirmedDeath(LivingDeathEvent event) {
-		if (event.getEntity() instanceof ServerPlayer) {
-			ServerPlayer player = (ServerPlayer) event.getEntity();
+		if (event.getLivingEntity() instanceof ServerPlayer) {
+			ServerPlayer player = (ServerPlayer) event.getLivingEntity();
 
 			/*
 			 * Updates Enigmatic Amulet/Scroll of Postmortal Recall possession status for LivingDropsEvent.
@@ -936,7 +931,7 @@ public class EnigmaticEventHandler {
 				EnigmaticItems.THE_CUBE.applyRandomEffect(player, true);
 			}
 
-			if (event.getEntity() instanceof WitherBoss) {
+			if (event.getLivingEntity() instanceof WitherBoss) {
 				int killedWither = SuperpositionHandler.getPersistentInteger(player, "TimesKilledWither", 0);
 
 				if (killedWither <= 0) {
@@ -963,7 +958,7 @@ public class EnigmaticEventHandler {
 			ItemStack weapon = attacker.getMainHandItem();
 
 			if (weapon.is(EnigmaticItems.ELDRITCH_PAN)) {
-				ResourceLocation killedType = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType());
+				ResourceLocation killedType = BuiltInRegistries.ENTITY_TYPE.getKey(event.getLivingEntity().getType());
 
 				if (EldritchPan.addKillIfNotPresent(weapon, killedType)) {
 					attacker.sendSystemMessage(Component.translatable("message.enigmaticlegacy.eldritch_pan_buff")
@@ -983,7 +978,7 @@ public class EnigmaticEventHandler {
 						Enchantments.VANISHING_CURSE) <= 0, DropRule.ALWAYS_KEEP);
 			}
 
-			if (this.hadUnholyStone(player) && player.level().dimension() == PROXY.getNetherKey()) {
+			if (this.hadUnholyStone(player) && player.level().dimension() == Level.NETHER) {
 				BlockPos deathPos = player.blockPosition();
 
 				if (this.isThereLava(player.level(), deathPos)) {
@@ -1097,8 +1092,8 @@ public class EnigmaticEventHandler {
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void onLivingDeath(LivingDeathEvent event) {
 
-		if (event.getEntity() instanceof Player && !event.getEntity().level().isClientSide) {
-			Player player = (Player) event.getEntity();
+		if (event.getLivingEntity() instanceof Player && !event.getLivingEntity().level().isClientSide) {
+			Player player = (Player) event.getLivingEntity();
 
 			/*
 			 * Immortality handler for Heart of Creation and Pearl of the Void.
@@ -1139,7 +1134,7 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public void onDeathLow(LivingDeathEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
+		if (event.getLivingEntity() instanceof ServerPlayer player) {
 			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE)) {
 				if (!SuperpositionHandler.hasSpellstoneCooldown(player)) {
 					event.setCanceled(true);
@@ -1161,8 +1156,8 @@ public class EnigmaticEventHandler {
 	@SubscribeEvent
 	public void onLivingHeal(LivingHealEvent event) {
 
-		if (event.getEntity() instanceof Player) {
-			Player player = (Player) event.getEntity();
+		if (event.getLivingEntity() instanceof Player) {
+			Player player = (Player) event.getLivingEntity();
 
 			/*
 			 * Regeneration slowdown handler for Pearl of the Void.
@@ -1189,8 +1184,7 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent
 	public void onProjectileImpact(ProjectileImpactEvent event) {
-		if (event.getRayTraceResult() instanceof EntityHitResult) {
-			EntityHitResult result = (EntityHitResult) event.getRayTraceResult();
+                if (event.getHitResult() instanceof EntityHitResult result) {
 
 			if (result.getEntity() instanceof Player) {
 				Player player = (Player) result.getEntity();
@@ -1273,14 +1267,14 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent
 	public void onEntityAttacked(LivingAttackEvent event) {
-		if (event.getEntity().level().isClientSide)
+		if (event.getLivingEntity().level().isClientSide)
 			return;
 
 		/*
 		 * Handler for immunities and projectile deflection.
 		 */
 
-		if (event.getEntity() instanceof Player player) {
+		if (event.getLivingEntity() instanceof Player player) {
 			if (player.hasEffect(EnigmaticEffects.MOLTEN_HEART)
 					&& ((dev.arakiel.enigmaticlegacy.effects.MoltenHeartEffect) EnigmaticEffects.MOLTEN_HEART
 							.value()).providesImmunity(event.getSource())) {
@@ -1404,17 +1398,17 @@ public class EnigmaticEventHandler {
 
 			if (player.getMainHandItem() != null && player.getMainHandItem().getItem() == EnigmaticItems.EXTRADIMENSIONAL_EYE)
 				if (ItemNBTHelper.verifyExistance(player.getMainHandItem(), "BoundDimension"))
-					if (ItemNBTHelper.getString(player.getMainHandItem(), "BoundDimension", "minecraft:overworld").equals(event.getEntity().level().dimension().location().toString())) {
+					if (ItemNBTHelper.getString(player.getMainHandItem(), "BoundDimension", "minecraft:overworld").equals(event.getLivingEntity().level().dimension().location().toString())) {
 						event.setCanceled(true);
 						ItemStack stack = player.getMainHandItem();
 
-						EnigmaticNetwork.sendNear(event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), 128, event.getEntity().level().dimension(), new PacketPortalParticles(event.getEntity().getX(), event.getEntity().getY() + (event.getEntity().getBbHeight() / 2), event.getEntity().getZ(), 96, 1.5D, false));
+						EnigmaticNetwork.sendNear(event.getLivingEntity().getX(), event.getLivingEntity().getY(), event.getLivingEntity().getZ(), 128, event.getLivingEntity().level().dimension(), new PacketPortalParticles(event.getLivingEntity().getX(), event.getLivingEntity().getY() + (event.getLivingEntity().getBbHeight() / 2), event.getLivingEntity().getZ(), 96, 1.5D, false));
 
-						event.getEntity().level().playSound(null, event.getEntity().blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, (float) (0.8F + (Math.random() * 0.2)));
-						event.getEntity().teleportTo(ItemNBTHelper.getDouble(stack, "BoundX", 0D), ItemNBTHelper.getDouble(stack, "BoundY", 0D), ItemNBTHelper.getDouble(stack, "BoundZ", 0D));
-						event.getEntity().level().playSound(null, event.getEntity().blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, (float) (0.8F + (Math.random() * 0.2)));
+						event.getLivingEntity().level().playSound(null, event.getLivingEntity().blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, (float) (0.8F + (Math.random() * 0.2)));
+						event.getLivingEntity().teleportTo(ItemNBTHelper.getDouble(stack, "BoundX", 0D), ItemNBTHelper.getDouble(stack, "BoundY", 0D), ItemNBTHelper.getDouble(stack, "BoundZ", 0D));
+						event.getLivingEntity().level().playSound(null, event.getLivingEntity().blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, (float) (0.8F + (Math.random() * 0.2)));
 
-						EnigmaticNetwork.sendNear(event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), 128, event.getEntity().level().dimension(), new PacketRecallParticles(event.getEntity().getX(), event.getEntity().getY() + (event.getEntity().getBbHeight() / 2), event.getEntity().getZ(), 48, false));
+						EnigmaticNetwork.sendNear(event.getLivingEntity().getX(), event.getLivingEntity().getY(), event.getLivingEntity().getZ(), 128, event.getLivingEntity().level().dimension(), new PacketRecallParticles(event.getLivingEntity().getX(), event.getLivingEntity().getY() + (event.getLivingEntity().getBbHeight() / 2), event.getLivingEntity().getZ(), 48, false));
 
 						if (!player.getAbilities().instabuild) {
 							stack.shrink(1);
@@ -1428,12 +1422,12 @@ public class EnigmaticEventHandler {
 			} else if (player.getMainHandItem() != null && player.getMainHandItem().getItem() == EnigmaticItems.THE_INFINITUM && SuperpositionHandler.isTheWorthyOne(player)) {
 				knockbackPower += TheInfinitum.knockbackBonus.asModifier(false);
 			} else if (player.getMainHandItem() != null && player.getMainHandItem().is(EnigmaticItems.ENDER_SLAYER) && SuperpositionHandler.isTheCursedOne(player)) {
-				if (EnigmaticItems.ENDER_SLAYER.isEndDweller(event.getEntity())) {
+				if (EnigmaticItems.ENDER_SLAYER.isEndDweller(event.getLivingEntity())) {
 					knockbackPower += EnderSlayer.endKnockbackBonus.asModifier(false);
 				}
 			}
 
-			if (event.getEntity() instanceof Player victim) {
+			if (event.getLivingEntity() instanceof Player victim) {
 				if (SuperpositionHandler.hasArchitectsFavor(player)
 						&& !SuperpositionHandler.hasCurio(victim, EnigmaticItems.COSMIC_SCROLL)) {
 					knockbackPower += CosmicScroll.unchosenKnockbackBonus.asModifier(false);
@@ -1441,11 +1435,11 @@ public class EnigmaticEventHandler {
 			}
 
 			if (knockbackPower > 1) {
-				KNOCKBACK_THAT_BASTARD.put(event.getEntity(), (event.getEntity() instanceof Phantom ? (knockbackPower*1.5F) : knockbackPower));
+				KNOCKBACK_THAT_BASTARD.put(event.getLivingEntity(), (event.getLivingEntity() instanceof Phantom ? (knockbackPower*1.5F) : knockbackPower));
 			}
 		}
 
-		if (event.getEntity() instanceof Animal animal && event.getSource().getEntity() instanceof Player player) {
+		if (event.getLivingEntity() instanceof Animal animal && event.getSource().getEntity() instanceof Player player) {
 			if (SuperpositionHandler.hasItem(player, EnigmaticItems.ANIMAL_GUIDEBOOK)) {
 				if (EnigmaticItems.ANIMAL_GUIDEBOOK.isProtectedAnimal(animal)) {
 					event.setCanceled(true);
@@ -1481,7 +1475,7 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public void onEntityDamaged(LivingDamageEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player) {
+		if (event.getLivingEntity() instanceof ServerPlayer player) {
 			LAST_HEALTH.put(player, player.getHealth());
 		}
 
@@ -1533,7 +1527,7 @@ public class EnigmaticEventHandler {
 			if (hungersteal > 0) {
 				boolean noHunger = SuperpositionHandler.cannotHunger(player);
 
-				if (event.getEntity() instanceof ServerPlayer victim) {
+				if (event.getLivingEntity() instanceof ServerPlayer victim) {
 					FoodData victimFood = victim.getFoodData();
 					FoodData attackerFood = player.getFoodData();
 
@@ -1560,15 +1554,16 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public void onEntityAttacked(AttackEntityEvent event) {
-		if (!event.getEntity().level().isClientSide) {
-			RegisteredMeleeAttack.registerAttack(event.getEntity());
+        public void onEntityAttacked(PlayerAttackEntityEvent event) {
+                Player player = event.getPlayer();
+                if (!player.level().isClientSide) {
+                        RegisteredMeleeAttack.registerAttack(player);
 		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.HIGHEST)
 	public void onPlayerHurt(LivingHurtEvent event) {
-		if (event.getEntity() instanceof Player player && event.getAmount() > 0) {
+		if (event.getLivingEntity() instanceof Player player && event.getAmount() > 0) {
 			/*
 			 * Handler for stripping away Blazing Strength.
 			 */
@@ -1581,7 +1576,7 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(priority = EventPriority.LOW)
 	public void endEntityHurt(LivingHurtEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() != null) {
+		if (event.getLivingEntity() instanceof ServerPlayer player && event.getSource().getEntity() != null) {
 			if (event.getAmount() > EnigmaticItems.THE_CUBE.getDamageLimit(player) && SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE)) {
 				event.setCanceled(true);
 				player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1F, 1F);
@@ -1629,7 +1624,7 @@ public class EnigmaticEventHandler {
 				int wrathLevel = 0;
 
 				if ((torrentLevel = EnigmaticEnchantmentHelper.getLevel(mainhandStack, EnigmaticEnchantments.TORRENT)) > 0) {
-					event.setAmount(event.getAmount() + EnigmaticEnchantmentHelper.torrentBonus(event.getEntity(), torrentLevel));
+					event.setAmount(event.getAmount() + EnigmaticEnchantmentHelper.torrentBonus(event.getLivingEntity(), torrentLevel));
 				}
 
 				if ((wrathLevel = EnigmaticEnchantmentHelper.getLevel(mainhandStack, EnigmaticEnchantments.WRATH)) > 0) {
@@ -1646,12 +1641,12 @@ public class EnigmaticEventHandler {
 			 */
 
 			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.VOID_PEARL)) {
-				event.getEntity().addEffect(new MobEffectInstance(MobEffects.WITHER, VoidPearl.witheringTime, VoidPearl.witheringLevel, false, true));
+				event.getLivingEntity().addEffect(new MobEffectInstance(MobEffects.WITHER, VoidPearl.witheringTime, VoidPearl.witheringLevel, false, true));
 			}
 
 			if (player instanceof ServerPlayer && SuperpositionHandler.isTheCursedOne(player)) {
 				if (player.getMainHandItem().is(EnigmaticItems.ENDER_SLAYER)) {
-					if (event.getEntity() instanceof ServerPlayer targetPlayer) {
+					if (event.getLivingEntity() instanceof ServerPlayer targetPlayer) {
 						targetPlayer.getCooldowns().addCooldown(Items.ENDER_PEARL, 400);
 						targetPlayer.getCooldowns().addCooldown(EnigmaticItems.RECALL_POTION, 400);
 						targetPlayer.getCooldowns().addCooldown(EnigmaticItems.TWISTED_MIRROR, 400);
@@ -1662,7 +1657,7 @@ public class EnigmaticEventHandler {
 						}
 					}
 
-					if (event.getEntity() instanceof EnderMan || event.getEntity() instanceof Shulker) {EntityNBTHelper.get(event.getEntity()).putInt("ELTeleportBlock", 400);
+					if (event.getLivingEntity() instanceof EnderMan || event.getLivingEntity() instanceof Shulker) {EntityNBTHelper.get(event.getLivingEntity()).putInt("ELTeleportBlock", 400);
 					}
 				}
 			}
@@ -1674,7 +1669,7 @@ public class EnigmaticEventHandler {
 
 				if (mainhandStack.is(EnigmaticItems.THE_TWIST)) {
 					if (SuperpositionHandler.isTheCursedOne(player)) {
-						if (EnigmaticConfigHandler.isBossOrPlayer(event.getEntity())) {
+						if (EnigmaticConfigHandler.isBossOrPlayer(event.getLivingEntity())) {
 							bonusDamage += event.getAmount() * TheTwist.bossDamageBonus.asModifier(false);
 						}
 					} else {
@@ -1682,7 +1677,7 @@ public class EnigmaticEventHandler {
 					}
 				} else if (mainhandStack.is(EnigmaticItems.THE_INFINITUM)) {
 					if (SuperpositionHandler.isTheWorthyOne(player)) {
-						if (EnigmaticConfigHandler.isBossOrPlayer(event.getEntity())) {
+						if (EnigmaticConfigHandler.isBossOrPlayer(event.getLivingEntity())) {
 							//event.setAmount(10000000);
 							bonusDamage += event.getAmount() * TheInfinitum.bossDamageBonus.asModifier(false);
 						}
@@ -1702,12 +1697,12 @@ public class EnigmaticEventHandler {
 					}
 				} else if (mainhandStack.is(EnigmaticItems.ENDER_SLAYER)) {
 					if (SuperpositionHandler.isTheCursedOne(player)) {
-						if (EnigmaticItems.ENDER_SLAYER.isEndDweller(event.getEntity())) {
-							if (player.level().dimension().equals(PROXY.getEndKey())) {
-								if (event.getEntity() instanceof EnderMan
+						if (EnigmaticItems.ENDER_SLAYER.isEndDweller(event.getLivingEntity())) {
+							if (player.level().dimension().equals(Level.END)) {
+								if (event.getLivingEntity() instanceof EnderMan
 										&& RegisteredMeleeAttack.getRegisteredAttackStregth(player) >= 1F) {
 									event.setAmount((event.getAmount() + 100F) * 10F);
-								}EntityNBTHelper.get(event.getEntity()).putBoolean("EnderSlayerVictim", true);
+								}EntityNBTHelper.get(event.getLivingEntity()).putBoolean("EnderSlayerVictim", true);
 							}
 
 							bonusDamage += event.getAmount() * EnderSlayer.endDamageBonus.asModifier(false);
@@ -1721,26 +1716,26 @@ public class EnigmaticEventHandler {
 
 				int slayerLevel = 0;
 				if ((slayerLevel = EnigmaticEnchantmentHelper.getLevel(mainhandStack, EnigmaticEnchantments.SLAYER)) > 0) {
-					event.setAmount(event.getAmount() + EnigmaticEnchantmentHelper.slayerBonus(player, event.getEntity(), slayerLevel));
+					event.setAmount(event.getAmount() + EnigmaticEnchantmentHelper.slayerBonus(player, event.getLivingEntity(), slayerLevel));
 
-					if (event.getEntity() instanceof Monster) {
+					if (event.getLivingEntity() instanceof Monster) {
 						int i = 20 + player.getRandom().nextInt(10 * slayerLevel);
-						event.getEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, i, 3));
+						event.getLivingEntity().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, i, 3));
 					}
 				}
 
 				if (EnigmaticEnchantmentHelper.hasNemesisCurseEnchantment(mainhandStack)) {
 					float supposedDamage = event.getAmount()*0.35F;
 
-					player.hurt(player.damageSources().source(EnigmaticDamageTypes.NEMESIS_CURSE, event.getEntity()), supposedDamage);
+					player.hurt(player.damageSources().source(EnigmaticDamageTypes.NEMESIS_CURSE, event.getLivingEntity()), supposedDamage);
 				}
 			} else {
 				event.setAmount(event.getAmount() + bonusDamage);
 			}
 		}
 
-		if (event.getEntity() instanceof Player) {
-			Player player = (Player) event.getEntity();
+		if (event.getLivingEntity() instanceof Player) {
+			Player player = (Player) event.getLivingEntity();
 
 			/*
 			 * Handler for resistance lists.
@@ -1824,8 +1819,8 @@ public class EnigmaticEventHandler {
 					}
 				}
 			}
-		} else if (event.getEntity() instanceof Monster || event.getEntity() instanceof EnderDragon) {
-			Mob mob = (Mob) event.getEntity();
+		} else if (event.getLivingEntity() instanceof Monster || event.getLivingEntity() instanceof EnderDragon) {
+			Mob mob = (Mob) event.getLivingEntity();
 
 			if (event.getSource().getEntity() instanceof Player) {
 				Player player = (Player) event.getSource().getEntity();
@@ -1901,8 +1896,8 @@ public class EnigmaticEventHandler {
 			}
 		}
 
-		if (event.getEntity() instanceof TamableAnimal) {
-			TamableAnimal pet = (TamableAnimal) event.getEntity();
+		if (event.getLivingEntity() instanceof TamableAnimal) {
+			TamableAnimal pet = (TamableAnimal) event.getLivingEntity();
 
 			if (pet.isTame()) {
 				LivingEntity owner = pet.getOwner();
@@ -1916,7 +1911,7 @@ public class EnigmaticEventHandler {
 			}
 		}
 
-		if (event.getEntity() instanceof ServerPlayer player && event.getSource().getDirectEntity() instanceof LivingEntity living) {
+		if (event.getLivingEntity() instanceof ServerPlayer player && event.getSource().getDirectEntity() instanceof LivingEntity living) {
 			if (SuperpositionHandler.hasCurio(player, EnigmaticItems.THE_CUBE)) {
 				if (event.getAmount() <= EnigmaticItems.THE_CUBE.getDamageLimit(player) && THEY_SEE_ME_ROLLIN.nextDouble() <= 0.35) {
 					event.setCanceled(true);
@@ -1931,7 +1926,7 @@ public class EnigmaticEventHandler {
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void onLivingHurtFinal(LivingHurtEvent event) {
-		if (event.getEntity() instanceof ServerPlayer player && event.getSource().getEntity() != null) {
+		if (event.getLivingEntity() instanceof ServerPlayer player && event.getSource().getEntity() != null) {
 			int sorrowLevel = 0;
 
 			for (ItemStack armor : player.getInventory().armor) {
@@ -1945,11 +1940,11 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent
-	public void playerClone(PlayerEvent.Clone event) {
-		Player newPlayer = event.getEntity();
-		Player oldPlayer = event.getOriginal();
+        public void playerClone(PlayerCloneEvent event) {
+                Player newPlayer = event.getReplacement();
+                Player oldPlayer = event.getOriginal();
 
-		if (event.isWasDeath() && newPlayer instanceof ServerPlayer && oldPlayer instanceof ServerPlayer) {
+                if (event.wasDeath() && newPlayer instanceof ServerPlayer && oldPlayer instanceof ServerPlayer) {
 			var oldCounter = IPlaytimeCounter.get(oldPlayer);
 			var newCounter = IPlaytimeCounter.get(newPlayer);
 			newCounter.deserializeNBT(oldCounter.serializeNBT());
@@ -2071,11 +2066,11 @@ public class EnigmaticEventHandler {
 
 		int bonusExp = 0;
 
-		if (event.getEntity() instanceof ServerPlayer) {
-			if (this.hadEnigmaticAmulet((Player) event.getEntity()) && !event.getEntity().level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
+		if (event.getLivingEntity() instanceof ServerPlayer) {
+			if (this.hadEnigmaticAmulet((Player) event.getLivingEntity()) && !event.getLivingEntity().level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) {
 				event.setCanceled(true);
 			}
-		} else if (event.getEntity() instanceof Monster) {
+		} else if (event.getLivingEntity() instanceof Monster) {
 			if (player != null && SuperpositionHandler.hasCurio(player, EnigmaticItems.MONSTER_CHARM)) {
 				bonusExp += (int) (event.getOriginalExperience()
 						* (EnigmaticItems.MONSTER_CHARM.bonusXPModifier-1.0F));
@@ -2089,7 +2084,7 @@ public class EnigmaticEventHandler {
 
 		event.setDroppedExperience(event.getDroppedExperience() + bonusExp);
 
-		if (event.getEntity() instanceof EnderDragon) {
+		if (event.getLivingEntity() instanceof EnderDragon) {
 
 		}
 	}
@@ -2387,7 +2382,7 @@ public class EnigmaticEventHandler {
 			Player player = (Player) event.getSource().getEntity();
 			LivingEntity killed = event.getEntity();
 
-			if (killed instanceof EnderMan && killed.level().dimension().equals(PROXY.getEndKey())
+			if (killed instanceof EnderMan && killed.level().dimension().equals(Level.END)
 					&& EntityNBTHelper.get(killed).getBoolean("EnderSlayerVictim")) {
 				int extraXP = 0;
 
@@ -2653,12 +2648,9 @@ public class EnigmaticEventHandler {
 
 	}
 
-	@SubscribeEvent(priority = EventPriority.LOW)
-	public void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
-		if (!(event.getEntity() instanceof ServerPlayer))
-			return;
-
-		ServerPlayer player = (ServerPlayer) event.getEntity();
+        @SubscribeEvent(priority = EventPriority.LOW)
+        public void onPlayerJoin(PlayerLoggedInEvent event) {
+                ServerPlayer player = (ServerPlayer) event.getPlayer();
 
 		if (SuperpositionHandler.isPermanentlyDead(player)) {
 			EnigmaticNetwork.sendToPlayer(player, new PacketPermadeath());
@@ -2683,12 +2675,12 @@ public class EnigmaticEventHandler {
 			 */
 
 			if (SuperpositionHandler.hasAdvancement(player, ResourceLocation.fromNamespaceAndPath(EnigmaticLegacy.MODID, "main/discover_spellstone"))) {
-				SuperpositionHandler.unlockSpecialSlot("spellstone", event.getEntity());
+                                SuperpositionHandler.unlockSpecialSlot("spellstone", player);
 				SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_ENABLESPELLSTONE, true);
 			}
 
 			if (SuperpositionHandler.hasAdvancement(player, ResourceLocation.fromNamespaceAndPath(EnigmaticLegacy.MODID, "main/discover_scroll"))) {
-				SuperpositionHandler.unlockSpecialSlot("scroll", event.getEntity());
+                                SuperpositionHandler.unlockSpecialSlot("scroll", player);
 				SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_ENABLESCROLL, true);
 			}
 
@@ -2712,9 +2704,9 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent // TODO Update in 1.20
-	public void onAdvancement(AdvancementEvent event) {
-		String id = event.getAdvancement().id().toString();
-		Player player = event.getEntity();
+        public void onAdvancement(AdvancementEarnEvent event) {
+                String id = event.getAdvancement().id().toString();
+                Player player = event.getPlayer();
 
 		if (player instanceof ServerPlayer && id.startsWith(EnigmaticLegacy.MODID+":book/")) {
 			EnigmaticNetwork.sendToPlayer((ServerPlayer)player, new PacketSetEntryState(false, id.replace("book/", "")));
@@ -2727,14 +2719,14 @@ public class EnigmaticEventHandler {
 
 		if (id.equals(EnigmaticLegacy.MODID + ":main/discover_spellstone")) {
 			//if (SuperpositionHandler.isSlotLocked("spellstone", player)) {
-			EnigmaticNetwork.sendToPlayer((ServerPlayer) event.getEntity(), new PacketSlotUnlocked("spellstone"));
+                        EnigmaticNetwork.sendToPlayer(event.getPlayer(), new PacketSlotUnlocked("spellstone"));
 			//}
 
 			SuperpositionHandler.unlockSpecialSlot("spellstone", player);
 			SuperpositionHandler.setPersistentBoolean(player, EnigmaticEventHandler.NBT_KEY_ENABLESPELLSTONE, true);
 		} else if (id.equals(EnigmaticLegacy.MODID + ":main/discover_scroll")) {
 			//if (SuperpositionHandler.isSlotLocked("scroll", player)) {
-			EnigmaticNetwork.sendToPlayer((ServerPlayer) event.getEntity(), new PacketSlotUnlocked("scroll"));
+                        EnigmaticNetwork.sendToPlayer(event.getPlayer(), new PacketSlotUnlocked("scroll"));
 			//}
 
 			SuperpositionHandler.unlockSpecialSlot("scroll", player);
@@ -2804,11 +2796,6 @@ public class EnigmaticEventHandler {
 
 	}
 	@SubscribeEvent
-	public void onLogin(PlayerLoggedInEvent event) {
-		//enigmaticLegacy.performCleanup();
-	}
-
-	@SubscribeEvent
 	public void onAnvilUpdate(AnvilUpdateEvent event) {
 		if (event.getLeft().getCount() == 1)
 			if (event.getRight().getItem().equals(EnigmaticItems.LORE_FRAGMENT)
@@ -2820,7 +2807,7 @@ public class EnigmaticEventHandler {
 	}
 
 	@SubscribeEvent
-	public void onItemCrafted(PlayerEvent.ItemCraftedEvent event) {
+        public void onItemCrafted(ItemCraftedEvent event) {
 		if (event.getEntity() != null && !event.getEntity().level().isClientSide) {
 			if ((event.getInventory().countItem(EnigmaticItems.ENCHANTMENT_TRANSPOSER) == 1 || event.getInventory().countItem(EnigmaticItems.CURSE_TRANSPOSER) == 1) && event.getCrafting().getItem() == Items.ENCHANTED_BOOK) {
 				event.getEntity().level().playSound(null, event.getEntity().blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0F, (float) (0.9F + (Math.random() * 0.1F)));
@@ -2834,7 +2821,7 @@ public class EnigmaticEventHandler {
 	@SubscribeEvent // TODO Update in 1.20
 	public void onAttackTargetSet(LivingChangeTargetEvent event) {
 		if (event.getNewTarget() instanceof Player player) {
-			if (event.getEntity() instanceof Mob insect) {
+			if (event.getLivingEntity() instanceof Mob insect) {
 				if (insect.getType().is(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS))
 					if (SuperpositionHandler.hasAntiInsectAcknowledgement(player)) {
 						event.setCanceled(true);

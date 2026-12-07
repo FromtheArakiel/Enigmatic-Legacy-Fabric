@@ -36,7 +36,7 @@ public class MixinWorldListEntry {
 	@Inject(method = "joinWorld", at = @At("HEAD"), cancellable = true)
 	private void onJoinWorld(CallbackInfo info) {
 		if (SuperpositionHandler.isWorldFractured(ClientWorldHelper.getSaveFolder(this.summary))) {
-			EnigmaticLegacy.PROXY.displayPermadeathScreen();
+			dev.arakiel.enigmaticlegacy.proxy.ClientRuntime.INSTANCE.displayPermadeathScreen();
 			info.cancel();
 		}
 	}

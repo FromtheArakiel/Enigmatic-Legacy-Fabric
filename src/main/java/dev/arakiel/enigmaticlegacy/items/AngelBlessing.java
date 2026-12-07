@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.client.ClientBridge;
@@ -10,7 +12,6 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.entities.UltimateWitherSkullEntity;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
@@ -18,7 +19,6 @@ import dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
 import dev.arakiel.enigmaticlegacy.objects.Vector3;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketForceArrowRotations;
 import dev.arakiel.enigmaticlegacy.packets.clients.PacketPlayerMotion;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -50,30 +50,12 @@ public class AngelBlessing extends ItemSpellstoneCurio implements TooltipItem {
 	public static double accelerationModifierElytra;
 	public static Perhaps deflectChance;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("AngelBlessing");
+	public static void onConfig(Common config) {
 
-		spellstoneCooldown = builder
-				.comment("Active ability cooldown for Angel's Blessing. Measured in ticks. 20 ticks equal to 1 second.")
-				.getInt("Cooldown", 40);
-
-		accelerationModifier = builder
-				.comment("Acceleration modifier for active ability of Angel's Blessing. The greater it is, the more momentum you will gain.")
-				.max(256)
-				.getDouble("AccelerationModifier", 1.0);
-
-		accelerationModifierElytra = builder
-				.comment("Separate acceleration modifier for active ability of Angel's Blessing when player is flying with Elytra.")
-				.max(256)
-				.getDouble("AccelerationModifierElytra", 0.6);
-
-		deflectChance = builder
-				.comment("Chance to deflect projectile when having Angel's Blessing equipped. Measured in percents.")
-				.max(100)
-				.getPerhaps("DeflectChance", 50);
-
-		builder.popPrefix();
+		spellstoneCooldown = config.AngelBlessingCooldown;
+		accelerationModifier = config.AngelBlessingAccelerationModifier;
+		accelerationModifierElytra = config.AngelBlessingAccelerationModifierElytra;
+		deflectChance = new Perhaps(config.AngelBlessingDeflectChance);
 	}
 
 	protected double range = 4.0D;

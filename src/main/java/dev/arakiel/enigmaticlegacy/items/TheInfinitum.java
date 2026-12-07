@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.client.ClientBridge;
@@ -7,11 +9,9 @@ import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.List;
 
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.IEldritch;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -35,38 +35,14 @@ public class TheInfinitum extends TheAcknowledgment implements IEldritch , Toolt
 	public static Perhaps lifestealBonus;
 	public static Perhaps undeadProbability;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("TheInfinitum");
+	public static void onConfig(Common config) {
 
-		attackDamage = builder
-				.comment("Attack damage of The Infinitum, actual damage shown in tooltip will be is 1 + this_value.")
-				.max(32768)
-				.getDouble("AttackDamage", 15);
-
-		attackSpeed = builder
-				.comment("Attack speed of The Infinitum.")
-				.minMax(32768)
-				.getDouble("AttackSpeed", -2.0);
-
-		bossDamageBonus = builder
-				.comment("Attack damage bonus of The Infinitum against players and bosses.")
-				.getPerhaps("BossDamageBonus", 200);
-
-		knockbackBonus = builder
-				.comment("Knockback bonus of The Infinitum. For Phantoms, this value is multiplied by 1.5.")
-				.getPerhaps("KnockbackPowerBonus", 200);
-
-		lifestealBonus = builder
-				.comment("Lifesteal bonus of The Infinitum.")
-				.getPerhaps("LifestealBonus", 10);
-
-		undeadProbability = builder
-				.comment("Chance of lethal damage prevention when holding The Infinitum.")
-				.max(100)
-				.getPerhaps("UndeadProbability", 85);
-
-		builder.popPrefix();
+		attackDamage = config.TheInfinitumAttackDamage;
+		attackSpeed = config.TheInfinitumAttackSpeed;
+		bossDamageBonus = new Perhaps(config.TheInfinitumBossDamageBonus);
+		knockbackBonus = new Perhaps(config.TheInfinitumKnockbackPowerBonus);
+		lifestealBonus = new Perhaps(config.TheInfinitumLifestealBonus);
+		undeadProbability = new Perhaps(config.TheInfinitumUndeadProbability);
 	}
 
 	public TheInfinitum() {

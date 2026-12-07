@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.client.ClientBridge;
@@ -7,11 +9,9 @@ import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.List;
 
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ICursed;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,29 +29,12 @@ public class TheTwist extends TheAcknowledgment implements ICursed , TooltipItem
 	public static Perhaps bossDamageBonus;
 	public static Perhaps knockbackBonus;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("TheTwist");
+	public static void onConfig(Common config) {
 
-		attackDamage = builder
-				.comment("Attack damage of The Twist, actual damage shown in tooltip will be is 1 + this_value.")
-				.max(32768)
-				.getDouble("AttackDamage", 8);
-
-		attackSpeed = builder
-				.comment("Attack speed of The Twist.")
-				.minMax(32768)
-				.getDouble("AttackSpeed", -1.8);
-
-		bossDamageBonus = builder
-				.comment("Attack damage bonus of The Twist against players and bossess.")
-				.getPerhaps("BossDamageBonus", 300);
-
-		knockbackBonus = builder
-				.comment("Knockback bonus of The Twist. For Phantoms, this value is multiplied by 1.5.")
-				.getPerhaps("KnockbackPowerBonus", 300);
-
-		builder.popPrefix();
+		attackDamage = config.TheTwistAttackDamage;
+		attackSpeed = config.TheTwistAttackSpeed;
+		bossDamageBonus = new Perhaps(config.TheTwistBossDamageBonus);
+		knockbackBonus = new Perhaps(config.TheTwistKnockbackPowerBonus);
 	}
 
 	public TheTwist() {

@@ -8,10 +8,9 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -26,39 +25,12 @@ public class EnderRing extends ItemBaseCurio implements TooltipItem {
 	public static int buttonOffsetXCreative;
 	public static int buttonOffsetYCreative;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("EnderChest");
-
-		if (!builder.isClient()) {
-			// NO-OP
-		} else {
-			inventoryButtonEnabled = builder
-					.comment("Whether or not button for accessing Ender Chest should be added to inventory GUI when player has Ring of Ender equipped.")
-					.getBoolean("ButtonEnabled", true);
-
-			buttonOffsetX = builder
-					.comment("Allows to set offset for Ender Chest button on X axis.")
-					.minMax(32768)
-					.getInt("ButtonOffsetX", 0);
-
-			buttonOffsetY = builder
-					.comment("Allows to set offset for Ender Chest button on Y axis.")
-					.minMax(32768)
-					.getInt("ButtonOffsetY", 0);
-
-			buttonOffsetXCreative = builder
-					.comment("Allows to set offset for Ender Chest button on X axis, for creative inventory specifically.")
-					.minMax(32768)
-					.getInt("ButtonOffsetXCreative", 0);
-
-			buttonOffsetYCreative = builder
-					.comment("Allows to set offset for Ender Chest button on Y axis, for creative inventory specifically.")
-					.minMax(32768)
-					.getInt("ButtonOffsetYCreative", 0);
-		}
-
-		builder.popPrefix();
+        public static void onConfig(Client config) {
+                inventoryButtonEnabled = config.EnderChestButtonEnabled;
+                buttonOffsetX = config.EnderChestButtonOffsetX;
+                buttonOffsetY = config.EnderChestButtonOffsetY;
+                buttonOffsetXCreative = config.EnderChestButtonOffsetXCreative;
+                buttonOffsetYCreative = config.EnderChestButtonOffsetYCreative;
 	}
 
 	public EnderRing() {

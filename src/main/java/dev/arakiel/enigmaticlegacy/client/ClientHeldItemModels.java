@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.proxy.ClientProxy;
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.minecraft.client.Minecraft;
@@ -80,9 +80,7 @@ public final class ClientHeldItemModels {
 
 	private static ResourceLocation heldModel(ItemStack stack) {
 		if (stack.is(EnigmaticItems.THE_INFINITUM)) {
-			int state = EnigmaticLegacy.PROXY instanceof ClientProxy proxy
-					? proxy.getInfinitumModelState(stack)
-					: 0;
+			int state = ClientRuntime.INSTANCE.getInfinitumModelState(stack);
 			return INFINITUM_HAND_MODELS.get(Math.clamp(state, 0, INFINITUM_HAND_MODELS.size() - 1));
 		}
 		if (stack.is(EnigmaticItems.ELDRITCH_PAN)) {

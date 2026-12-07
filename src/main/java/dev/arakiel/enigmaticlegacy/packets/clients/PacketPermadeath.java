@@ -1,5 +1,6 @@
 package dev.arakiel.enigmaticlegacy.packets.clients;
 
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
@@ -29,7 +30,7 @@ public class PacketPermadeath {
 		// server-side if client refused to do it within some short span of time after
 		// the packet was sent.
 
-		ctx.get().enqueueWork(() -> EnigmaticLegacy.PROXY.displayPermadeathScreen());
+		ctx.get().enqueueWork(() -> ClientRuntime.INSTANCE.displayPermadeathScreen());
 		ctx.get().setPacketHandled(true);
 	}
 }

@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
 import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.awt.TextComponent;
@@ -11,13 +13,11 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.helpers.ItemNBTHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBase;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticSounds;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 
@@ -49,21 +49,10 @@ public class OblivionStone extends ItemBase implements TooltipItem {
 	public static int itemSoftcap;
 	public static int itemHardcap;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("OblivionStone");
+	public static void onConfig(Common config) {
 
-		itemSoftcap = builder
-				.comment("Soft cap for Keystone of The Oblivion. When it's reached, the list view seen in it's Ctrl tooltip will be fixed at this amount of items, and become chaotic and unreadable. Required since monitors are not infinitely large these days.")
-				.min(1)
-				.getInt("Softcap", 25);
-
-		itemHardcap = builder
-				.comment("Hard cap for Keystone of The Oblivion. When it's reached, you will no longer be able to add new items to it's list via crafting. Required to prevent potential perfomance issues with ridiculously large lists.")
-				.min(1)
-				.getInt("Hardcap", 100);
-
-		builder.popPrefix();
+		itemSoftcap = config.OblivionStoneSoftcap;
+		itemHardcap = config.OblivionStoneHardcap;
 	}
 
 	public OblivionStone() {

@@ -8,14 +8,14 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBaseCurio;
 import dev.arakiel.enigmaticlegacy.objects.TransientPlayerData;
 import dev.arakiel.enigmaticlegacy.objects.Vector3;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -39,46 +39,17 @@ public class MagnetRing extends ItemBaseCurio implements TooltipItem {
 	public static int buttonOffsetXCreative;
 	public static int buttonOffsetYCreative;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("MagnetRing");
+        public static void onConfig(Common config) {
+                range = config.MagnetRingRange;
+                invertShift = config.MagnetRingInvertShift;
+        }
 
-		if (!builder.isClient()) {
-			range = builder.comment("The radius in which Magnetic Ring will attract items.")
-					.min(1)
-					.max(256)
-					.getInt("Range", 8);
-
-			invertShift = builder.comment("Inverts the Shift behaviour of Magnetic Ring and Dislocation Ring.")
-					.getBoolean("InvertShift", false);
-		} else {
-			inventoryButtonEnabled = builder
-					.comment("Whether or not button for toggling magnet effects should be added to inventory GUI when player has Ring of Ender equipped.")
-					.getBoolean("ButtonEnabled", true);
-
-			buttonOffsetX = builder
-					.comment("Allows to set offset for Magnet Effects button on X axis.")
-					.minMax(32768)
-					.getInt("ButtonOffsetX", 0);
-
-			buttonOffsetY = builder
-					.comment("Allows to set offset for Magnet Effects button on Y axis.")
-					.minMax(32768)
-					.getInt("ButtonOffsetY", 0);
-
-			buttonOffsetXCreative = builder
-					.comment("Allows to set offset for Magnet Effects button on X axis, for creative inventory specifically.")
-					.minMax(32768)
-					.getInt("ButtonOffsetXCreative", 0);
-
-			buttonOffsetYCreative = builder
-					.comment("Allows to set offset for Magnet Effects button on Y axis, for creative inventory specifically.")
-					.minMax(32768)
-					.getInt("ButtonOffsetYCreative", 0);
-
-		}
-
-		builder.popPrefix();
+        public static void onClientConfig(Client config) {
+                inventoryButtonEnabled = config.MagnetRingButtonEnabled;
+                buttonOffsetX = config.MagnetRingButtonOffsetX;
+                buttonOffsetY = config.MagnetRingButtonOffsetY;
+                buttonOffsetXCreative = config.MagnetRingButtonOffsetXCreative;
+                buttonOffsetYCreative = config.MagnetRingButtonOffsetYCreative;
 	}
 
 	public MagnetRing() {

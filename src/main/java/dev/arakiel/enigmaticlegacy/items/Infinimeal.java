@@ -137,7 +137,7 @@ public class Infinimeal extends ItemBase implements TooltipItem {
 				return false;
 
 			if (world.isClientSide) {
-				EnigmaticLegacy.PROXY.spawnBonemealParticles(world, pos, 0);
+				dev.arakiel.enigmaticlegacy.proxy.ClientRuntime.INSTANCE.spawnBonemealParticles(world, pos, 0);
 			}
 
 			int cycles = 7+world.random.nextInt(7);

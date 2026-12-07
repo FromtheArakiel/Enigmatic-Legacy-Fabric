@@ -13,8 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent;
-import dev.arakiel.enigmaticlegacy.api.events.LivingJumpEvent;
+import dev.arakiel.gemini.event.client.ClientTickEvent;
 import dev.arakiel.gemini.event.SubscribeEvent;
 import dev.arakiel.enigmaticlegacy.api.network.EnigmaticNetwork;
 
@@ -44,8 +43,8 @@ public class EnigmaticKeybindHandler {
 	}
 
 	@SubscribeEvent
-	public void onKeyInput(TickEvent.ClientTickEvent event) {
-		if (event.phase != TickEvent.Phase.START || !Minecraft.getInstance().isWindowActive() || Minecraft.getInstance().player == null)
+	public void onKeyInput(ClientTickEvent event) {
+		if (event.getPhase() != ClientTickEvent.Phase.PRE || !Minecraft.getInstance().isWindowActive() || Minecraft.getInstance().player == null)
 			return;
 
 		boolean spaceDown = Minecraft.getInstance().options.keyJump.isDown();
@@ -87,13 +86,6 @@ public class EnigmaticKeybindHandler {
 					&& SuperpositionHandler.hasCurio(player, EnigmaticItems.ANGEL_BLESSING)) {
 				EnigmaticNetwork.sendToServer(new PacketSpellstoneKey(true));
 			}
-		}
-	}
-
-	@SubscribeEvent
-	public void onLivingJump(LivingJumpEvent event) {
-		if (event.getEntity() instanceof LocalPlayer player) {
-			//this.suppressNextJumpClick = true;
 		}
 	}
 

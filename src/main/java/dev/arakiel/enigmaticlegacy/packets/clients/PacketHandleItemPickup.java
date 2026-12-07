@@ -1,5 +1,6 @@
 package dev.arakiel.enigmaticlegacy.packets.clients;
-import java.util.function.Supplier;
+
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
 
@@ -32,7 +33,7 @@ public class PacketHandleItemPickup {
 
 	public static void handle(PacketHandleItemPickup msg, Supplier<NetworkEvent.Context> ctx) {
 		ctx.get().enqueueWork(() -> {
-			EnigmaticLegacy.PROXY.handleItemPickup(msg.pickuper_id, msg.item_id);
+			ClientRuntime.INSTANCE.handleItemPickup(msg.pickuper_id, msg.item_id);
 		});
 
 		ctx.get().setPacketHandled(true);

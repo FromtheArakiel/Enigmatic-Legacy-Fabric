@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import dev.arakiel.enigmaticlegacy.api.items.TooltipItem;
@@ -7,10 +9,8 @@ import dev.arakiel.enigmaticlegacy.api.items.TooltipData;
 import java.util.List;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemBase;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -23,20 +23,10 @@ public class HunterGuidebook extends ItemBase implements TooltipItem {
 	public static int effectiveDistance;
 	public static Perhaps synergyDamageReduction;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("HunterGuide");
+	public static void onConfig(Common config) {
 
-		effectiveDistance = builder
-				.comment("The range in which Guide to Feral Hunt will redirect damage from pet to it's owner.")
-				.getInt("EffectiveDistance", 24);
-
-		synergyDamageReduction = builder
-				.comment("The percantage subtracted from damage redirected by Guide to Feral Hunt, if Guide to Animal Companionship is also possessed.")
-				.max(100)
-				.getPerhaps("SynergyDamageReduction", 50);
-
-		builder.popPrefix();
+		effectiveDistance = config.HunterGuideEffectiveDistance;
+		synergyDamageReduction = new Perhaps(config.HunterGuideSynergyDamageReduction);
 	}
 
 	public HunterGuidebook() {

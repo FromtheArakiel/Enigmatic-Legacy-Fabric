@@ -1,8 +1,8 @@
 package dev.arakiel.enigmaticlegacy.effects;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import net.minecraft.resources.ResourceLocation;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.ImmutableList;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -24,27 +24,10 @@ public class GrowingHungerEffect extends MobEffect {
     public static double exhaustionGain;
     public static int ticksPerLevel;
 
-    @SubscribeConfig(receiveClient = true)
-    public static void onConfig(EnigmaticConfig.Builder builder) {
-        builder.pushPrefix("GrowingHunger");
-
-        if (!builder.isClient()) {
-            damageBoost = builder
-                    .comment("Damage boost granted by the Growing Hunger, per level of effect.")
-                    .max(100)
-                    .getDouble("DamageBoost", 0.1);
-
-            exhaustionGain = builder
-                    .comment("Exhaustion applied by Growing Hunger every 4 ticks, per level of effect.")
-                    .getDouble("ExhaustionGain", 0.5);
-
-            ticksPerLevel = builder
-                    .comment("How lock the The Voracious Pan needs to be held, in ticks, to increase the strength "
-                        + "of the Growing Hunger effect by one level.")
-                    .getInt("TicksPerLevel", 300);
-        }
-
-        builder.popPrefix();
+    public static void onConfig(Common config) {
+        damageBoost = config.GrowingHungerDamageBoost;
+        exhaustionGain = config.GrowingHungerExhaustionGain;
+        ticksPerLevel = config.GrowingHungerTicksPerLevel;
     }
 
     public GrowingHungerEffect() {

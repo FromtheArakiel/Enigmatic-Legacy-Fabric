@@ -8,7 +8,8 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Client;
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
 import dev.arakiel.enigmaticlegacy.api.items.IMultiblockMiningTool;
 import dev.arakiel.enigmaticlegacy.api.materials.EnigmaticMaterials;
 import dev.arakiel.enigmaticlegacy.config.EtheriumConfigHandler;
@@ -22,7 +23,6 @@ import dev.arakiel.enigmaticlegacy.etherium.core.IEtheriumConfig;
 import dev.arakiel.enigmaticlegacy.etherium.items.EtheriumAxe;
 import dev.arakiel.enigmaticlegacy.etherium.items.EtheriumPickaxe;
 import dev.arakiel.enigmaticlegacy.etherium.items.EtheriumShovel;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.Sets;
 
 import net.minecraft.ChatFormatting;
@@ -56,28 +56,13 @@ public class AstralBreaker extends ItemBaseTool implements IMultiblockMiningTool
 
 	public static boolean flameParticlesToggle;
 
-	@SubscribeConfig(receiveClient = true)
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("AstralBreaker");
+        public static void onConfig(Common config) {
+                miningRadius = config.AstralBreakerMiningRadius;
+                miningDepth = config.AstralBreakerMiningDepth;
+        }
 
-		if (!builder.isClient()) {
-			miningRadius = builder
-					.comment("The radius of Astral Breaker AOE mining. Set to -1 to disable the feature.")
-					.min(-1)
-					.max(128 - 1)
-					.getInt("MiningRadius", 3);
-
-			miningDepth = builder
-					.comment("The depth of Astral Breaker AOE mining.")
-					.max(128 - 1)
-					.getInt("MiningDepth", 1);
-		} else {
-			flameParticlesToggle = builder
-					.comment("Whether or not flame particles should appear when the Astral Breaker breaks a block")
-					.getBoolean("FlameParticlesToggle", true);
-		}
-
-		builder.popPrefix();
+        public static void onClientConfig(Client config) {
+                flameParticlesToggle = config.AstralBreakerFlameParticlesToggle;
 	}
 
 	@SuppressWarnings("unchecked")

@@ -1,8 +1,6 @@
 package dev.arakiel.enigmaticlegacy.helpers;
 
-import dev.arakiel.gemini.event.GeminiEvents;
 import net.minecraft.world.entity.player.Player;
-import dev.arakiel.enigmaticlegacy.api.events.PlayerXpEvent;
 
 /**
  * A couple of methods for messing around with player's experience.
@@ -25,29 +23,7 @@ public class ExperienceHelper {
 	}
 
 	public static void addPlayerXP(Player player, int amount) {
-		// TODO Post events again when we are ready to fully acknowledge their alterable nature
-
-		PlayerXpEvent.XpChange eventXP = new PlayerXpEvent.XpChange(player, amount);
-		//if (GeminiEvents.post(eventXP))
-		//	return;
-
-		//System.out.println("Former: " + amount + ", new: " + eventXP.getAmount());
-		amount = eventXP.getAmount();
-
-		int oldLevel = getPlayerXPLevel(player);
-		int newLevel = getLevelForExperience(getPlayerXP(player) + amount);
 		int experience = getPlayerXP(player) + amount;
-
-		if (oldLevel != newLevel) {
-			PlayerXpEvent.LevelChange eventLvl = new PlayerXpEvent.LevelChange(player, newLevel - oldLevel);
-			int remainder = experience - getExperienceForLevel(newLevel);
-
-			//if (GeminiEvents.post(eventLvl))
-			//	return;
-
-			newLevel = oldLevel + eventLvl.getLevels();
-			amount = getExperienceForLevel(newLevel) - getExperienceForLevel(oldLevel) + remainder;
-		}
 
 		player.totalExperience = experience;
 		player.experienceLevel = getLevelForExperience(experience);

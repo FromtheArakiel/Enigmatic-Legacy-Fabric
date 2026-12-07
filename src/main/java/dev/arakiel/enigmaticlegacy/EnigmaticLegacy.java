@@ -25,7 +25,6 @@ import dev.arakiel.enigmaticlegacy.helpers.PotionHelper;
 import dev.arakiel.enigmaticlegacy.items.GolemHeart;
 import dev.arakiel.enigmaticlegacy.objects.LoggerWrapper;
 import dev.arakiel.enigmaticlegacy.objects.RegisteredMeleeAttack;
-import dev.arakiel.enigmaticlegacy.proxy.CommonProxy;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticBlocks;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticDamageTypes;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticEffects;
@@ -51,7 +50,6 @@ import dev.arakiel.curiosfabric.common.util.EquipCurioTrigger;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import dev.arakiel.enigmaticlegacy.api.events.TickEvent;
 import dev.arakiel.gemini.integration.GeminiIntegrations;
 import net.minecraft.advancements.CriterionTrigger;
 import net.minecraft.core.Registry;
@@ -79,9 +77,6 @@ public class EnigmaticLegacy implements ModInitializer {
 	public static final int HOW_COOL_I_AM = Integer.MAX_VALUE;
 	public static final LoggerWrapper LOGGER = new LoggerWrapper("Enigmatic Legacy");
 	public static final UUID SOUL_OF_THE_ARCHITECT = UUID.fromString("bfa45411-874a-4ee0-b3bd-00c716059d95");
-	/** Swapped to {@code ClientProxy} by the client entrypoint; stays common on the server. */
-	public static volatile CommonProxy PROXY = new CommonProxy();
-
 	public static EnigmaticLegacy enigmaticLegacy;
 
 	public static EnigmaticEventHandler enigmaticHandler;
@@ -133,8 +128,12 @@ public class EnigmaticLegacy implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STARTING.register(this::onServerStart);
 		ServerLifecycleEvents.SERVER_STARTED.register(this::onServerStarted);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> EnigmaticServer.set(null));
-		ServerTickEvents.START_SERVER_TICK.register(server -> GeminiEvents.post(new TickEvent.ServerTickEvent(TickEvent.Phase.START)));
-		ServerTickEvents.END_SERVER_TICK.register(server -> GeminiEvents.post(new TickEvent.ServerTickEvent(TickEvent.Phase.END)));
+		ServerTickEvents.START_SERVER_TICK.register(server -> GeminiEvents.post(
+				new dev.arakiel.gemini.event.server.ServerTickEvent(
+						server, dev.arakiel.gemini.event.server.ServerTickEvent.Phase.PRE)));
+		ServerTickEvents.END_SERVER_TICK.register(server -> GeminiEvents.post(
+				new dev.arakiel.gemini.event.server.ServerTickEvent(
+						server, dev.arakiel.gemini.event.server.ServerTickEvent.Phase.POST)));
 
 		this.setup();
 
@@ -266,8 +265,6 @@ public class EnigmaticLegacy implements ModInitializer {
 					new ItemStack(EnigmaticItems.ASTRAL_DUST), new ItemStack(EnigmaticItems.COSMIC_HEART), new ItemStack(EnigmaticItems.ASTRAL_DUST));
 		}
 
-		PROXY.loadComplete();
-
 		LOGGER.info("Load completion phase finished successfully");
 	}
 
@@ -286,7 +283,6 @@ public class EnigmaticLegacy implements ModInitializer {
 	 */
 
 	public void performCleanup() {
-		PROXY.clearTransientData();
 		EnigmaticEventHandler.AGERED_GUARDIANS.clear();
 		EnigmaticEventHandler.POSTMORTAL_POSESSIONS.clear();
 		EnigmaticEventHandler.KNOCKBACK_THAT_BASTARD.clear();

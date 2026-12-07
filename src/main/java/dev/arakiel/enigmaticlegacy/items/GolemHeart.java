@@ -1,5 +1,7 @@
 package dev.arakiel.enigmaticlegacy.items;
 
+import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigDefinitions.Common;
+
 import dev.arakiel.enigmaticlegacy.objects.Perhaps;
 
 import net.minecraft.core.Holder;
@@ -14,12 +16,10 @@ import java.util.function.Supplier;
 import org.jetbrains.annotations.Nullable;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
-import dev.arakiel.enigmaticlegacy.api.generic.SubscribeConfig;
 import dev.arakiel.enigmaticlegacy.api.items.ISpellstone;
 import dev.arakiel.enigmaticlegacy.handlers.SuperpositionHandler;
 import dev.arakiel.enigmaticlegacy.helpers.ItemLoreHelper;
 import dev.arakiel.enigmaticlegacy.items.generic.ItemSpellstoneCurio;
-import dev.arakiel.enigmaticlegacy.config.EnigmaticConfig;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 
@@ -54,54 +54,17 @@ public class GolemHeart extends ItemSpellstoneCurio implements ISpellstone , Too
 	public static Perhaps explosionResistance;
 	public static double vulnerabilityModifier;
 
-	@SubscribeConfig
-	public static void onConfig(EnigmaticConfig.Builder builder) {
-		builder.pushPrefix("GolemHeart");
+	public static void onConfig(Common config) {
 
-		spellstoneCooldown = builder
-				.comment("Active ability cooldown for Heart of the Golem. Measured in ticks. 20 ticks equal to 1 second.")
-				.getInt("Cooldown", 0);
-
-		defaultArmorBonus = builder
-				.comment("Default amount of armor points provided by Heart of the Golem.")
-				.max(256)
-				.getDouble("DefaultArmor", 4.0);
-
-		superArmorBonus = builder
-				.comment("The amount of armor points provided by Heart of the Golem when it's bearer has no armor equipped.")
-				.max(256)
-				.getDouble("SuperArmor", 16.0);
-
-		superArmorToughnessBonus = builder
-				.comment("The amount of armor toughness provided by Heart of the Golem when it's bearer has no armor equipped.")
-				.max(256)
-				.getDouble("SuperArmorToughness", 4.0);
-
-		meleeResistance = builder
-				.comment("Resistance to melee attacks provided by Heart of the Golem. Defined as percentage.")
-				.max(100)
-				.getPerhaps("MeleeResistance", 25);
-
-		explosionResistance = builder
-				.comment("Resistance to explosion damage provided by Heart of the Golem. Defined as percentage.")
-				.max(100)
-				.getPerhaps("ExplosionResistance", 40);
-
-		knockbackResistance = builder
-				.comment("Resistance to knockback provided by Heart of the Golem. Defined as percentage.")
-				.max(100)
-				.getPerhaps("KnockbackResistance", 100);
-
-		vulnerabilityModifier = builder
-				.comment("Modifier for Magic Damage vulnerability applied by Heart of the Golem. Default value of 2.0 means that player will receive twice as much damage from magic.")
-				.min(1.0)
-				.max(256)
-				.getDouble("VulnerabilityModifier", 2.0);
-
-		builder.popPrefix();
-
-		excludedArmorRaw = builder.getStringList("GolemHeartExcludedArmor", builder.getCurrentCategory(), new String[] { "minecraft:elytra", "enigmaticlegacy:enigmatic_elytra" },
-				"List of items that should not be counted as armor by Heart of the Golem, even when equipped in armor slots.");
+		spellstoneCooldown = config.GolemHeartCooldown;
+		defaultArmorBonus = config.GolemHeartDefaultArmor;
+		superArmorBonus = config.GolemHeartSuperArmor;
+		superArmorToughnessBonus = config.GolemHeartSuperArmorToughness;
+		meleeResistance = new Perhaps(config.GolemHeartMeleeResistance);
+		explosionResistance = new Perhaps(config.GolemHeartExplosionResistance);
+		knockbackResistance = new Perhaps(config.GolemHeartKnockbackResistance);
+		vulnerabilityModifier = config.GolemHeartVulnerabilityModifier;
+		excludedArmorRaw = config.GolemHeartExcludedArmor.toArray(String[]::new);
 	}
 
 	public static void buildArmorExclusions() {

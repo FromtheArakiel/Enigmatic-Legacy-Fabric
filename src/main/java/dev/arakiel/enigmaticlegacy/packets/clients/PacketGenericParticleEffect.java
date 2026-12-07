@@ -1,5 +1,6 @@
 package dev.arakiel.enigmaticlegacy.packets.clients;
 
+import dev.arakiel.enigmaticlegacy.proxy.ClientRuntime;
 import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
@@ -61,7 +62,7 @@ public class PacketGenericParticleEffect {
 	public static void handle(PacketGenericParticleEffect msg, Supplier<NetworkEvent.Context> ctx) {
 
 		ctx.get().enqueueWork(() -> {
-			Player player = EnigmaticLegacy.PROXY.getClientPlayer();
+			Player player = ClientRuntime.INSTANCE.getClientPlayer();
 			if (player == null) {
 				return;
 			}
