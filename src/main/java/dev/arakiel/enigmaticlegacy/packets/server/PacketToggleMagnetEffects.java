@@ -4,7 +4,9 @@ import java.util.function.Supplier;
 
 import dev.arakiel.enigmaticlegacy.objects.TransientPlayerData;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import dev.arakiel.enigmaticlegacy.api.network.NetworkEvent;
 
@@ -32,8 +34,12 @@ public class PacketToggleMagnetEffects {
 			ServerPlayer playerServ = ctx.get().getSender();
 			TransientPlayerData data = TransientPlayerData.get(playerServ);
 
-			data.setDisabledMagnetRingEffects(!data.getDisabledMagnetRingEffects());
+			boolean disabled = !data.getDisabledMagnetRingEffects();
+			data.setDisabledMagnetRingEffects(disabled);
 			data.syncToAllClients();
+			playerServ.displayClientMessage(Component.translatable(disabled
+					? "message.enigmaticlegacy.magnetRingDisabled"
+					: "message.enigmaticlegacy.magnetRingEnabled").withStyle(ChatFormatting.YELLOW), false);
 		});
 
 		ctx.get().setPacketHandled(true);

@@ -28,13 +28,7 @@ public final class EnderChestInventoryButton extends PlayerInventoryButton {
 	}
 
 	@Override
-	public Tuple<Integer, Integer> getOffsets(boolean creative) {
-		int x = creative
-				? 170 + EnderRing.buttonOffsetXCreative
-				: 150 + EnderRing.buttonOffsetX;
-		int y = creative
-				? 5 + EnderRing.buttonOffsetYCreative
-				: 61 + EnderRing.buttonOffsetY;
-		return new Tuple<>(x, y);
+	public Tuple<Integer, Integer> getOffsets() {
+		return new Tuple<>(150 + EnderRing.buttonOffsetX, 61 + EnderRing.buttonOffsetY);
 	}
 }

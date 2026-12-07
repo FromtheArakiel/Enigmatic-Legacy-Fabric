@@ -6,6 +6,7 @@ import dev.arakiel.enigmaticlegacy.EnigmaticLegacy;
 import dev.arakiel.enigmaticlegacy.config.EnigmaticConfigHandler;
 import dev.arakiel.enigmaticlegacy.packets.server.PacketEnderRingKey;
 import dev.arakiel.enigmaticlegacy.packets.server.PacketSpellstoneKey;
+import dev.arakiel.enigmaticlegacy.packets.server.PacketToggleMagnetEffects;
 import dev.arakiel.enigmaticlegacy.packets.server.PacketXPScrollKey;
 import dev.arakiel.enigmaticlegacy.registries.EnigmaticItems;
 
@@ -28,6 +29,7 @@ public class EnigmaticKeybindHandler {
 	public KeyMapping enderRingKey;
 	public KeyMapping spellstoneAbilityKey;
 	public KeyMapping xpScrollKey;
+	public KeyMapping magnetRingKey;
 
 	private boolean spaceDown = false;
 
@@ -36,10 +38,12 @@ public class EnigmaticKeybindHandler {
 		this.enderRingKey = new KeyMapping("key.enderRing", GLFW.GLFW_KEY_I, "key.categories.enigmaticLegacy");
 		this.spellstoneAbilityKey = new KeyMapping("key.spellstoneAbility", GLFW.GLFW_KEY_K, "key.categories.enigmaticLegacy");
 		this.xpScrollKey = new KeyMapping("key.xpScroll", GLFW.GLFW_KEY_J, "key.categories.enigmaticLegacy");
+		this.magnetRingKey = new KeyMapping("key.magnetRing", GLFW.GLFW_KEY_P, "key.categories.enigmaticLegacy");
 
 		KeyBindingHelper.registerKeyBinding(this.enderRingKey);
 		KeyBindingHelper.registerKeyBinding(this.spellstoneAbilityKey);
 		KeyBindingHelper.registerKeyBinding(this.xpScrollKey);
+		KeyBindingHelper.registerKeyBinding(this.magnetRingKey);
 	}
 
 	@SubscribeEvent
@@ -73,6 +77,12 @@ public class EnigmaticKeybindHandler {
 
 		if (this.xpScrollKey.consumeClick()) {
 			EnigmaticNetwork.sendToServer(new PacketXPScrollKey(true));
+		}
+
+		if (this.magnetRingKey.consumeClick()
+				&& (SuperpositionHandler.hasCurio(Minecraft.getInstance().player, EnigmaticItems.MAGNET_RING)
+						|| SuperpositionHandler.hasCurio(Minecraft.getInstance().player, EnigmaticItems.SUPER_MAGNET_RING))) {
+			EnigmaticNetwork.sendToServer(new PacketToggleMagnetEffects());
 		}
 
 		if (this.spellstoneAbilityKey.isDown() && SuperpositionHandler.hasCurio(Minecraft.getInstance().player, EnigmaticItems.ENIGMATIC_ITEM)) {

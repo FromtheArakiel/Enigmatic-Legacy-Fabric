@@ -22,15 +22,11 @@ public class EnderRing extends ItemBaseCurio implements TooltipItem {
 	public static boolean inventoryButtonEnabled;
 	public static int buttonOffsetX;
 	public static int buttonOffsetY;
-	public static int buttonOffsetXCreative;
-	public static int buttonOffsetYCreative;
 
         public static void onConfig(Client config) {
                 inventoryButtonEnabled = config.EnderChestButtonEnabled;
                 buttonOffsetX = config.EnderChestButtonOffsetX;
                 buttonOffsetY = config.EnderChestButtonOffsetY;
-                buttonOffsetXCreative = config.EnderChestButtonOffsetXCreative;
-                buttonOffsetYCreative = config.EnderChestButtonOffsetYCreative;
 	}
 
 	public EnderRing() {

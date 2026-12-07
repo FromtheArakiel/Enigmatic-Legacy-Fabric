@@ -5,7 +5,6 @@ import dev.arakiel.curiosfabric.client.gui.CuriosScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
@@ -48,10 +47,6 @@ public abstract class PlayerInventoryButton extends Button {
 			this.updateRecipeBookPosition(inventory.getRecipeBookComponent().isVisible());
 		} else if (this.parentGui instanceof CuriosScreen curios) {
 			this.updateRecipeBookPosition(curios.getRecipeBookComponent().isVisible());
-		} else if (this.parentGui instanceof CreativeModeInventoryScreen creative
-				&& !creative.isInventoryOpen()) {
-			this.active = false;
-			return;
 		}
 
 		if (!this.beforeRender(graphics, mouseX, mouseY, partialTick)) {
@@ -75,14 +70,14 @@ public abstract class PlayerInventoryButton extends Button {
 			float partialTick
 	);
 
-	public abstract Tuple<Integer, Integer> getOffsets(boolean creative);
+	public abstract Tuple<Integer, Integer> getOffsets();
 
 	private void updateRecipeBookPosition(boolean visible) {
 		if (this.recipeBookVisible == visible) {
 			return;
 		}
 
-		Tuple<Integer, Integer> offsets = this.getOffsets(false);
+		Tuple<Integer, Integer> offsets = this.getOffsets();
 		var accessor = (dev.arakiel.enigmaticlegacy.mixin.AccessorAbstractContainerScreen) this.parentGui;
 		this.setPosition(accessor.enigmaticlegacy$getLeftPos() + offsets.getA(),
 				accessor.enigmaticlegacy$getTopPos() + offsets.getB());

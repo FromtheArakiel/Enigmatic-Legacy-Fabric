@@ -36,8 +36,6 @@ public class MagnetRing extends ItemBaseCurio implements TooltipItem {
 	public static boolean inventoryButtonEnabled;
 	public static int buttonOffsetX;
 	public static int buttonOffsetY;
-	public static int buttonOffsetXCreative;
-	public static int buttonOffsetYCreative;
 
         public static void onConfig(Common config) {
                 range = config.MagnetRingRange;
@@ -48,8 +46,6 @@ public class MagnetRing extends ItemBaseCurio implements TooltipItem {
                 inventoryButtonEnabled = config.MagnetRingButtonEnabled;
                 buttonOffsetX = config.MagnetRingButtonOffsetX;
                 buttonOffsetY = config.MagnetRingButtonOffsetY;
-                buttonOffsetXCreative = config.MagnetRingButtonOffsetXCreative;
-                buttonOffsetYCreative = config.MagnetRingButtonOffsetYCreative;
 	}
 
 	public MagnetRing() {
@@ -68,6 +64,7 @@ public class MagnetRing extends ItemBaseCurio implements TooltipItem {
 		if (data.shiftDown()) {
 			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.magnetRing1", ChatFormatting.GOLD, range);
 			ItemLoreHelper.addLocalizedString(list, invertShift ? "tooltip.enigmaticlegacy.magnetRing2_alt" : "tooltip.enigmaticlegacy.magnetRing2");
+			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.currentKeybind", ChatFormatting.LIGHT_PURPLE, Component.translatable("key.magnetRing").getString().toUpperCase());
 		} else {
 			ItemLoreHelper.addLocalizedString(list, "tooltip.enigmaticlegacy.holdShift");
 		}

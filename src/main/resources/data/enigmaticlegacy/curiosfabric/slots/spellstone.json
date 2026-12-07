@@ -1,5 +1,6 @@
 {
   "order": 300,
+  "size": 0,
   "icon": "enigmaticlegacy:slots/empty_spellstone_slot",
   "validators": ["curiosfabric:tag"]
 }

@@ -1,5 +1,6 @@
 {
   "order": 310,
+  "size": 0,
   "icon": "enigmaticlegacy:slots/empty_scroll_slot",
   "validators": ["curiosfabric:tag"]
 }

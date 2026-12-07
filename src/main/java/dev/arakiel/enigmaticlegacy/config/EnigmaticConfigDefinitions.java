@@ -536,10 +536,6 @@ public final class EnigmaticConfigDefinitions {
 		public int EnderChestButtonOffsetX = 0;
 		@ConfigEntry(comment = "Ender Chest Button Offset Y gameplay value.")
 		public int EnderChestButtonOffsetY = 0;
-		@ConfigEntry(comment = "Ender Chest Button Offset X Creative gameplay value.")
-		public int EnderChestButtonOffsetXCreative = 0;
-		@ConfigEntry(comment = "Ender Chest Button Offset Y Creative gameplay value.")
-		public int EnderChestButtonOffsetYCreative = 0;
 		@ConfigEntry(comment = "Whether or not Forbidden Fruit Render Hungerbar is enabled.")
 		public boolean ForbiddenFruitRenderHungerbar = true;
 		@ConfigEntry(comment = "Whether or not Forbidden Fruit Replace Hunger Bar is enabled.")
@@ -550,10 +546,6 @@ public final class EnigmaticConfigDefinitions {
 		public int MagnetRingButtonOffsetX = 0;
 		@ConfigEntry(comment = "Magnet Ring Button Offset Y gameplay value.")
 		public int MagnetRingButtonOffsetY = 0;
-		@ConfigEntry(comment = "Magnet Ring Button Offset X Creative gameplay value.")
-		public int MagnetRingButtonOffsetXCreative = 0;
-		@ConfigEntry(comment = "Magnet Ring Button Offset Y Creative gameplay value.")
-		public int MagnetRingButtonOffsetYCreative = 0;
 		@ConfigEntry(comment = "Whether or not Suppress Unneccessary Oxygen Render is enabled.")
 		public boolean SuppressUnneccessaryOxygenRender = true;
 	}

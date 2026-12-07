@@ -35,13 +35,7 @@ public final class ToggleMagnetEffectsButton extends PlayerInventoryButton {
 	}
 
 	@Override
-	public Tuple<Integer, Integer> getOffsets(boolean creative) {
-		int x = creative
-				? 147 + MagnetRing.buttonOffsetXCreative
-				: 127 + MagnetRing.buttonOffsetX;
-		int y = creative
-				? 5 + MagnetRing.buttonOffsetYCreative
-				: 61 + MagnetRing.buttonOffsetY;
-		return new Tuple<>(x, y);
+	public Tuple<Integer, Integer> getOffsets() {
+		return new Tuple<>(127 + MagnetRing.buttonOffsetX, 61 + MagnetRing.buttonOffsetY);
 	}
 }
